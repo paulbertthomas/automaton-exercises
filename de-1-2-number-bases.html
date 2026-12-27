@@ -46,6 +46,13 @@
   .bulbw { text-align:center; color:var(--soft); font-size:13px; margin-top:6px; }
   .readout { display:flex; gap:36px; margin-top:16px; font-size:30px; }
   .readout span.l { display:block; font-size:12px; color:var(--soft); letter-spacing:.08em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; }
+  .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font-size:18px; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:#FF9C8A; }
+  a { color:var(--mint); }
   footer { margin-top:40px; color:#8C89C8; font-size:13px; }
 </style>
 </head>
@@ -82,6 +89,18 @@
   <div class="readout mono"><div><span class="l">DECIMAL</span><b id="dec">0</b></div><div><span class="l">HEX</span><b id="hex" style="color:var(--mint)">0</b></div><div><span class="l">OCTAL</span><b id="oct">0</b></div></div>
   <p style="margin-top:14px"><button class="primary" id="count">Count</button> <button id="clear">Clear</button></p>
 
+  <h2>Post-video self-check</h2>
+  <p class="lead">Watched the lecture? Try these without a calculator. Type only the digits (use capital letters for hex).</p>
+  <div class="quiz" id="quiz">
+    <div class="q" data-a="101101"><p>1. 45 in binary is</p><input aria-label="answer 1"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="0.101"><p>2. 0.625 in binary is (start with 0.)</p><input aria-label="answer 2"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="B6"><p>3. 10110110 (binary) in hexadecimal is</p><input aria-label="answer 3"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="266"><p>4. The same 10110110 in octal is</p><input aria-label="answer 4"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="251"><p>5. A9 (hex) in octal is</p><input aria-label="answer 5"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="1023"><p>6. Using all ten fingers as bits, the biggest number you can show is</p><input aria-label="answer 6"><button type="button">Check</button><span class="fb"></span></div>
+    <p id="score" class="note"></p>
+  </div>
+  <p><a href="./">All workouts</a> · <a id="lecture" href="https://youtu.be/fQJG9JB5rA4">Watch the lecture</a> (THE AUTOMATON)</p>
   <footer>Automaton · Essential Concepts in Digital Electronics</footer>
 </main>
 <script>
@@ -165,6 +184,23 @@ $("count").onclick = () => {
 };
 $("clear").onclick = () => { val = 0; drawCounter(); };
 drawCounter();
+
+// post-video self-check
+const hints = ["Divide by 2 and read the remainders upwards.", "Multiply by 2 and collect the whole-number parts: 1.25, 0.5, 1.0", "Group 4 bits from the right: 1011 0110", "Group 3 bits from the right: 10 110 110", "Go through binary: 1010 1001, then regroup in threes", "Ten bits all 1: 2^10 − 1"];
+const done = new Set();
+document.querySelectorAll("#quiz .q").forEach((q, i) => {
+  const inp = q.querySelector("input"), fb = q.querySelector(".fb");
+  const check = () => {
+    const v = inp.value.trim().toUpperCase().replace(/^0+(?=\d)/, "");
+    const ok = v === q.dataset.a.toUpperCase();
+    fb.className = "fb " + (ok ? "ok" : "no");
+    fb.textContent = ok ? "Correct" : "Not yet. Hint: " + hints[i];
+    if (ok) done.add(i);
+    $("score").textContent = done.size + " of 6 correct" + (done.size === 6 ? ". Well done, you are ready for Session 3." : "");
+  };
+  q.querySelector("button").onclick = check;
+  inp.onkeydown = e => { if (e.key === "Enter") check(); };
+});
 </script>
 </body>
 </html>
