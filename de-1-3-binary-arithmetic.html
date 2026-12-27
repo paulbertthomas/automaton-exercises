@@ -69,7 +69,7 @@
   .tiles { display:flex; gap:10px; margin:10px 0; align-items:center; flex-wrap:wrap; }
   .tile { width:54px; height:62px; border-radius:12px; display:grid; place-items:center; font-size:30px; font-weight:700; border:2px solid var(--mint); background:var(--dim); transition:all .35s ease; }
   .tile.one { background:var(--mint); color:var(--ind); }
-  .tlab { width:120px; color:var(--soft); font-size:15px; }
+  .tlab { width:150px; flex-shrink:0; color:var(--soft); font-size:15px; }
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@
   <div class="controls">
     <label>First number (binary)<input id="a" class="mono" value="1011" maxlength="8"></label>
     <label>Operation
-      <select id="op"><option value="+">+ add</option><option value="-">− subtract (two's complement)</option></select>
+      <select id="op" style="width:auto"><option value="+">+ add</option><option value="-">− subtract (two's complement)</option></select>
     </label>
     <label>Second number (binary)<input id="b" class="mono" value="0110" maxlength="8"></label>
     <button class="primary" id="play">Play</button>
@@ -113,7 +113,7 @@
     <div class="q" data-a="0011" data-fixed="1"><p>6. Work out 6 − 3 as 0110 + (two's complement of 0011). After dropping the extra carry, the 4-bit answer is</p><input aria-label="answer 6"><button type="button">Check</button><span class="fb"></span></div>
     <p id="score" class="note"></p>
   </div>
-  <p><a href="./">All workouts</a> · <a id="lecture" href="https://www.youtube.com/@theautomaton2268">Watch the lecture</a> (THE AUTOMATON)</p>
+  <p><a href="./">All workouts</a> · <a id="lecture" href="https://youtu.be/VOkUqwY_m1s">Watch the lecture</a> (THE AUTOMATON)</p>
   <footer>Automaton · Essential Concepts in Digital Electronics</footer>
 </main>
 <script>
@@ -163,8 +163,8 @@ function draw() {
   const bits = p.st.map(s => s.bit).reverse().join(""), a = parseInt(p.A, 2), b = parseInt(p.B, 2);
   if (p.sub) {
     $("note").textContent = p.st[k - 1].txt + ".  " + (p.carryOut ? "We work in " + n + " bits, so drop the extra carry." : "No extra carry, so the answer is negative, in two's complement form.");
-    $("sum").textContent = p.carryOut ? p.A + " − " + p.B + " = " + bits + "   (" + a + " − " + b + " = " + (a - b) + ")"
-      : p.A + " − " + p.B + " → " + bits + " = −" + ((1 << n) - parseInt(bits, 2)) + " in two's complement   (" + a + " − " + b + " = " + (a - b) + ")";
+    $("sum").textContent = p.carryOut ? p.A + " − " + p.B + " = " + bits + "   (" + a + " − " + b + " = " + String(a - b).replace("-", "−") + ")"
+      : p.A + " − " + p.B + " → " + bits + " = −" + ((1 << n) - parseInt(bits, 2)) + " in two's complement   (" + a + " − " + b + " = " + String(a - b).replace("-", "−") + ")";
   } else {
     $("note").textContent = p.st[k - 1].txt + ".  " + (p.carryOut ? "Bring the last carry down." : "Done.");
     $("sum").textContent = p.A + " + " + p.B + " = " + (p.carryOut ? "1" : "") + bits + "   (" + a + " + " + b + " = " + (a + b) + ")";
