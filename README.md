@@ -1,0 +1,9 @@
+# THE AUTOMATON: lecture workouts
+
+Interactive practice pages that go with the Malayalam video lectures on the YouTube channel THE AUTOMATON (The Cochin College, Department of Electronics).
+
+## Essential Concepts in Digital Electronics
+- 1.1 Analog vs Digital: count the hex digits (`de-1-1-hex-count.html`)
+- 1.2 Number bases: decimal to binary, octal and hex (`de-1-2-number-bases.html`)
+
+Each page is a single self-contained HTML file with no external dependencies.

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number bases: decimal to binary, octal and hex</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; background:var(--ind2); padding:16px; border-radius:16px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--soft); }
+  input, select { font:inherit; font-size:20px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:var(--white); width:130px; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:11px 18px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.4; cursor:default; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  table { border-collapse:collapse; margin-top:18px; font-size:clamp(20px,3.2vw,30px); }
+  th { text-align:left; color:var(--soft); font-size:13px; font-weight:600; letter-spacing:.06em; padding:0 26px 6px 0; }
+  th.rem { color:var(--mint); }
+  td { padding:6px 26px 6px 0; }
+  tr.row { opacity:0; transform:translateX(30px); transition:all .45s ease; }
+  tr.row.show { opacity:1; transform:none; }
+  .chip { display:inline-grid; place-items:center; min-width:52px; height:52px; border-radius:12px; border:2px solid var(--mint); background:var(--dim); color:var(--mint); transition:all .35s ease; }
+  .chip.lit { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .result { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:18px; font-size:clamp(24px,4vw,36px); }
+  .digit { display:inline-grid; place-items:center; width:56px; height:64px; border-radius:12px; background:var(--mint); color:var(--ind); font-weight:700; transform:scale(.2); opacity:0; transition:all .35s cubic-bezier(.3,1.6,.5,1); }
+  .digit.in { transform:none; opacity:1; }
+  .weights { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+  .w { width:104px; border-radius:14px; border:2px solid var(--mint); background:var(--dim); text-align:center; padding:10px 4px; transition:all .35s ease; }
+  .w .lab { font-size:13px; color:var(--soft); }
+  .w .d { font-size:40px; font-weight:700; }
+  .w .c { font-size:20px; color:var(--soft); }
+  .w.on { background:var(--mint); color:var(--ind); }
+  .w.on .lab, .w.on .c { color:var(--ind); }
+  .sum { margin-top:14px; font-size:clamp(20px,3vw,28px); }
+  .bulbs { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+  .bulb { width:68px; height:68px; border-radius:50%; border:3px solid var(--mint); background:var(--dim); color:#7874AA; font-size:30px; font-weight:700; display:grid; place-items:center; cursor:pointer; transition:all .25s ease; }
+  .bulb.on { background:var(--mint); color:var(--ind); box-shadow:0 0 26px rgba(51,214,181,.6); }
+  .bulbw { text-align:center; color:var(--soft); font-size:13px; margin-top:6px; }
+  .readout { display:flex; gap:36px; margin-top:16px; font-size:30px; }
+  .readout span.l { display:block; font-size:12px; color:var(--soft); letter-spacing:.08em; }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Digital Electronics · Module 1 · 1.2 Number bases</div>
+  <h1>Convert a decimal number</h1>
+  <p class="lead">Keep dividing by the base. The remainders, read from bottom to top, are the answer.</p>
+
+  <div class="controls">
+    <label>Decimal number (0 to 4095)<input id="num" type="number" min="0" max="4095" value="13"></label>
+    <label>Convert to base
+      <select id="base"><option value="2">2 (binary)</option><option value="8">8 (octal)</option><option value="16">16 (hex)</option></select>
+    </label>
+    <button class="primary" id="play">Play</button>
+    <button id="step">Next step</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <table class="mono" aria-live="polite">
+    <thead><tr><th id="hdiv">DIVIDE BY 2</th><th>QUOTIENT</th><th class="rem">REMAINDER</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="note" id="note"></div>
+  <div class="result mono" id="result"></div>
+
+  <h2>Check it with place values</h2>
+  <div class="weights mono" id="weights"></div>
+  <div class="sum mono" id="sum"></div>
+
+  <h2>Try it yourself: a 4-bit binary counter</h2>
+  <p class="lead">Tap a bit to switch it, or press Count.</p>
+  <div class="bulbs mono" id="bulbs"></div>
+  <div class="readout mono"><div><span class="l">DECIMAL</span><b id="dec">0</b></div><div><span class="l">HEX</span><b id="hex" style="color:var(--mint)">0</b></div><div><span class="l">OCTAL</span><b id="oct">0</b></div></div>
+  <p style="margin-top:14px"><button class="primary" id="count">Count</button> <button id="clear">Clear</button></p>
+
+  <footer>Automaton · Essential Concepts in Digital Electronics</footer>
+</main>
+<script>
+const DIG = "0123456789ABCDEF";
+const $ = id => document.getElementById(id);
+let steps = [], shown = 0, phase = 0, timer = null;
+
+function compute() {
+  let n = Math.max(0, Math.min(4095, Math.floor(Number($("num").value) || 0)));
+  $("num").value = n;
+  const b = Number($("base").value);
+  steps = [];
+  if (n === 0) steps.push([0, 0, 0]);
+  let q = n;
+  while (q > 0) { steps.push([q, Math.floor(q / b), q % b]); q = Math.floor(q / b); }
+  return { n, b };
+}
+
+function build() {
+  stop();
+  const { n, b } = compute();
+  $("hdiv").textContent = "DIVIDE BY " + b;
+  $("rows").innerHTML = steps.map(([a, q, r], i) =>
+    `<tr class="row" id="r${i}"><td>${a} ÷ ${b}</td><td>= ${q}</td><td><span class="chip" id="c${i}">${DIG[r]}</span></td></tr>`).join("");
+  $("note").textContent = ""; $("result").innerHTML = ""; $("weights").innerHTML = ""; $("sum").textContent = "";
+  shown = 0; phase = 0;
+  $("step").disabled = false;
+}
+
+function answer() { return steps.map(s => DIG[s[2]]).reverse().join(""); }
+
+function next() {
+  const { n, b } = { n: Number($("num").value), b: Number($("base").value) };
+  if (phase === 0) {
+    $("r" + shown).classList.add("show");
+    shown++;
+    if (shown === steps.length) { phase = 1; $("note").textContent = "The quotient reached 0, so we stop. Now read the remainders upwards."; }
+    return true;
+  }
+  if (phase === 1) {
+    const ans = answer();
+    for (let i = 0; i < steps.length; i++) $("c" + i).classList.add("lit");
+    $("result").innerHTML = `<span>${n} =</span>` + ans.split("").map((d, k) => `<span class="digit" id="d${k}">${d}</span>`).join("") + `<span style="font-size:.55em;color:var(--soft)">base ${b}</span>`;
+    ans.split("").forEach((_, k) => setTimeout(() => $("d" + k) && $("d" + k).classList.add("in"), 120 + k * 220));
+    phase = 2; return true;
+  }
+  if (phase === 2) {
+    const ans = answer(), L = ans.length;
+    $("weights").innerHTML = ans.split("").map((d, k) => {
+      const p = L - 1 - k, w = b ** p, v = DIG.indexOf(d) * w;
+      return `<div class="w" id="w${k}"><div class="lab">${b}<sup>${p}</sup> = ${w}</div><div class="d">${d}</div><div class="c">${d} × ${w} = ${v}</div></div>`;
+    }).join("");
+    ans.split("").forEach((d, k) => setTimeout(() => { const el = $("w" + k); if (el && d !== "0") el.classList.add("on"); }, 200 + k * 350));
+    const terms = ans.split("").map((d, k) => DIG.indexOf(d) * b ** (L - 1 - k));
+    setTimeout(() => { $("sum").textContent = terms.join(" + ") + " = " + terms.reduce((a, c) => a + c, 0); }, 300 + L * 350);
+    phase = 3; $("step").disabled = true; return false;
+  }
+  return false;
+}
+
+function stop() { if (timer) { clearInterval(timer); timer = null; } }
+$("play").onclick = () => { build(); timer = setInterval(() => { if (!next()) stop(); }, 1100); };
+$("step").onclick = () => { stop(); if (!steps.length) build(); next(); };
+$("reset").onclick = build;
+$("num").onchange = build; $("base").onchange = build;
+build();
+
+// 4-bit counter
+let val = 0, ctimer = null;
+function drawCounter() {
+  const bits = val.toString(2).padStart(4, "0");
+  $("bulbs").innerHTML = bits.split("").map((c, k) =>
+    `<div><div class="bulb ${c === "1" ? "on" : ""}" data-k="${k}">${c}</div><div class="bulbw">${2 ** (3 - k)}</div></div>`).join("");
+  $("dec").textContent = val; $("hex").textContent = val.toString(16).toUpperCase(); $("oct").textContent = val.toString(8);
+  document.querySelectorAll(".bulb").forEach(el => el.onclick = () => { val ^= 1 << (3 - Number(el.dataset.k)); drawCounter(); });
+}
+$("count").onclick = () => {
+  if (ctimer) { clearInterval(ctimer); ctimer = null; $("count").textContent = "Count"; return; }
+  $("count").textContent = "Stop";
+  ctimer = setInterval(() => { val = (val + 1) % 16; drawCounter(); }, 700);
+};
+$("clear").onclick = () => { val = 0; drawCounter(); };
+drawCounter();
+</script>
+</body>
+</html>

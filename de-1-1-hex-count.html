@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DE 1.1 workout: count the hex digits</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --bad:#FF8A80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:#fff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Malayalam",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(24px,4vw,36px); margin:6px 0 8px; }
+  p { color:var(--soft); line-height:1.55; }
+  .card { background:var(--ind2); border-radius:16px; padding:18px; margin:18px 0; }
+  .mac { font-family:ui-monospace,Consolas,monospace; font-size:clamp(22px,5vw,34px); letter-spacing:.06em; color:#fff; word-break:break-all; }
+  .mac span.hex { color:var(--mint); }
+  label { display:block; margin:12px 0 6px; color:var(--soft); }
+  input { font:inherit; font-size:20px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; width:140px; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 18px; border-radius:10px; border:2px solid var(--mint); background:var(--mint); color:var(--ind); cursor:pointer; margin-top:14px; margin-right:8px; }
+  button.ghost { background:transparent; color:var(--mint); }
+  .ok { color:var(--mint); font-weight:600; }
+  .no { color:var(--bad); font-weight:600; }
+  ol li { margin:6px 0; color:var(--soft); }
+  a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Essential Concepts in Digital Electronics · Module 1 · Session 1</div>
+  <h1>Workout: count the hex digits</h1>
+  <p>In the lecture we saw that a digit's place decides its value. Hexadecimal is base 16: it uses 0 to 9 and A to F, and each hex digit stands for exactly 4 bits. Your phone already shows you a hex number: the Wi-Fi MAC address.</p>
+
+  <div class="card">
+    <p>Here is a practice address (made up, not a real device):</p>
+    <div class="mac" id="mac"></div>
+    <button class="ghost" id="newMac" type="button">Show another address</button>
+    <label for="digits">How many hex digits does it have?</label>
+    <input id="digits" type="number" min="0" inputmode="numeric">
+    <label for="bits">How many bits is that?</label>
+    <input id="bits" type="number" min="0" inputmode="numeric">
+    <div><button id="check" type="button">Check</button><button class="ghost" id="hint" type="button">Hint</button></div>
+    <p id="result" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:20px">Now try your own phone</h2>
+    <ol>
+      <li>Open Settings, then About phone or Wi-Fi details, and find the Wi-Fi MAC address.</li>
+      <li>Count its hex digits. Leave out the colons.</li>
+      <li>Work out how many bits it has.</li>
+      <li>Post only the two counts on EdSpace. Don't post the address itself.</li>
+    </ol>
+  </div>
+
+  <p><a href="./">All workouts</a> · <a href="https://youtu.be/dJOO4E1hqdM">Watch the lecture</a> (THE AUTOMATON)</p>
+</main>
+<script>
+(function () {
+  var HEX = "0123456789ABCDEF";
+  var macEl = document.getElementById("mac");
+  var result = document.getElementById("result");
+  function randomMac() {
+    var parts = [];
+    for (var i = 0; i < 6; i++) {
+      parts.push(HEX[Math.floor(Math.random() * 16)] + HEX[Math.floor(Math.random() * 16)]);
+    }
+    return parts;
+  }
+  function show() {
+    var parts = randomMac();
+    macEl.innerHTML = parts.map(function (p) { return '<span class="hex">' + p + '</span>'; }).join(":");
+    document.getElementById("digits").value = "";
+    document.getElementById("bits").value = "";
+    result.textContent = "";
+  }
+  document.getElementById("newMac").addEventListener("click", show);
+  document.getElementById("hint").addEventListener("click", function () {
+    result.className = "";
+    result.textContent = "Count the pairs between the colons, two hex digits each. Then multiply the digits by 4.";
+  });
+  document.getElementById("check").addEventListener("click", function () {
+    var d = parseInt(document.getElementById("digits").value, 10);
+    var b = parseInt(document.getElementById("bits").value, 10);
+    if (d === 12 && b === 48) {
+      result.className = "ok";
+      result.textContent = "Correct. 6 pairs make 12 hex digits, and 12 × 4 = 48 bits. That is why a MAC address is called a 48-bit address.";
+    } else if (d === 12) {
+      result.className = "no";
+      result.textContent = "12 digits is right. Each hex digit is 4 bits, so try the bits again.";
+    } else {
+      result.className = "no";
+      result.textContent = "Not yet. Leave out the colons and count only the characters 0 to 9 and A to F.";
+    }
+  });
+  show();
+})();
+</script>
+</body>
+</html>
