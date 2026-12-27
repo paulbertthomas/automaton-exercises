@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary arithmetic and complements</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; background:var(--ind2); padding:16px; border-radius:16px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--soft); }
+  input, select { font:inherit; font-size:20px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:var(--white); width:130px; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:11px 18px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.4; cursor:default; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  table { border-collapse:collapse; margin-top:18px; font-size:clamp(20px,3.2vw,30px); }
+  th { text-align:left; color:var(--soft); font-size:13px; font-weight:600; letter-spacing:.06em; padding:0 26px 6px 0; }
+  th.rem { color:var(--mint); }
+  td { padding:6px 26px 6px 0; }
+  tr.row { opacity:0; transform:translateX(30px); transition:all .45s ease; }
+  tr.row.show { opacity:1; transform:none; }
+  .chip { display:inline-grid; place-items:center; min-width:52px; height:52px; border-radius:12px; border:2px solid var(--mint); background:var(--dim); color:var(--mint); transition:all .35s ease; }
+  .chip.lit { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .result { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:18px; font-size:clamp(24px,4vw,36px); }
+  .digit { display:inline-grid; place-items:center; width:56px; height:64px; border-radius:12px; background:var(--mint); color:var(--ind); font-weight:700; transform:scale(.2); opacity:0; transition:all .35s cubic-bezier(.3,1.6,.5,1); }
+  .digit.in { transform:none; opacity:1; }
+  .weights { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+  .w { width:104px; border-radius:14px; border:2px solid var(--mint); background:var(--dim); text-align:center; padding:10px 4px; transition:all .35s ease; }
+  .w .lab { font-size:13px; color:var(--soft); }
+  .w .d { font-size:40px; font-weight:700; }
+  .w .c { font-size:20px; color:var(--soft); }
+  .w.on { background:var(--mint); color:var(--ind); }
+  .w.on .lab, .w.on .c { color:var(--ind); }
+  .sum { margin-top:14px; font-size:clamp(20px,3vw,28px); }
+  .bulbs { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+  .bulb { width:68px; height:68px; border-radius:50%; border:3px solid var(--mint); background:var(--dim); color:#7874AA; font-size:30px; font-weight:700; display:grid; place-items:center; cursor:pointer; transition:all .25s ease; }
+  .bulb.on { background:var(--mint); color:var(--ind); box-shadow:0 0 26px rgba(51,214,181,.6); }
+  .bulbw { text-align:center; color:var(--soft); font-size:13px; margin-top:6px; }
+  .readout { display:flex; gap:36px; margin-top:16px; font-size:30px; }
+  .readout span.l { display:block; font-size:12px; color:var(--soft); letter-spacing:.08em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; }
+  .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font-size:18px; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:#FF9C8A; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+
+  .grid { display:grid; grid-template-columns:repeat(var(--n),60px); gap:6px; margin-top:18px; font-size:30px; justify-content:start; }
+  .cell { height:60px; display:grid; place-items:center; border-radius:12px; }
+  .cell.carry { height:40px; font-size:18px; color:#FFC45C; }
+  .cell.carry.on { background:rgba(255,196,92,.14); border:2px solid #FFC45C; border-radius:50%; width:40px; justify-self:center; }
+  .cell.top, .cell.bot { background:var(--dim); }
+  .cell.res { background:transparent; border:2px dashed var(--dim); }
+  .cell.res.in { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .cell.res.drop { background:transparent; color:#FF9C8A; border-color:#FF9C8A; text-decoration:line-through; }
+  .cell.op { color:var(--mint); background:transparent; }
+  .cell.hl { outline:3px solid #6E84D8; }
+  .rule { height:3px; background:var(--mint); grid-column:1 / -1; }
+  .tiles { display:flex; gap:10px; margin:10px 0; align-items:center; flex-wrap:wrap; }
+  .tile { width:54px; height:62px; border-radius:12px; display:grid; place-items:center; font-size:30px; font-weight:700; border:2px solid var(--mint); background:var(--dim); transition:all .35s ease; }
+  .tile.one { background:var(--mint); color:var(--ind); }
+  .tlab { width:120px; color:var(--soft); font-size:15px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Digital Electronics · Module 1 · 1.3 Binary arithmetic</div>
+  <h1>Add and subtract in binary, column by column</h1>
+  <p class="lead">Start at the right. 1 + 1 = 10: write 0, carry 1. To subtract, add the two's complement and drop the extra carry.</p>
+
+  <div class="controls">
+    <label>First number (binary)<input id="a" class="mono" value="1011" maxlength="8"></label>
+    <label>Operation
+      <select id="op"><option value="+">+ add</option><option value="-">− subtract (two's complement)</option></select>
+    </label>
+    <label>Second number (binary)<input id="b" class="mono" value="0110" maxlength="8"></label>
+    <button class="primary" id="play">Play</button>
+    <button id="step">Next step</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="note" id="pre"></div>
+  <div class="grid mono" id="grid"></div>
+  <div class="note" id="note"></div>
+  <div class="sum mono" id="sum"></div>
+
+  <h2>Make a two's complement</h2>
+  <p class="lead">Pick a number. Flip every bit for the one's complement, then add 1.</p>
+  <div class="controls">
+    <label>Decimal number (1 to 127)<input id="tn" type="number" min="1" max="127" value="5"></label>
+    <label>Bits<select id="tb"><option>4</option><option selected>8</option></select></label>
+    <button class="primary" id="tgo">Show me</button>
+  </div>
+  <div id="twos"></div>
+
+  <h2>Post-video self-check</h2>
+  <p class="lead">Watched the lecture? Try these on paper first. Type only the 0s and 1s.</p>
+  <div class="quiz" id="quiz">
+    <div class="q" data-a="10101"><p>1. 1110 + 0111 =</p><input aria-label="answer 1"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="111"><p>2. 1100 − 0101 =</p><input aria-label="answer 2"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="11110"><p>3. 110 × 101 =</p><input aria-label="answer 3"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="10010110" data-fixed="1"><p>4. The one's complement of 01101001 is</p><input aria-label="answer 4"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="1010" data-fixed="1"><p>5. In 4 bits, the two's complement of 0110 (that is, −6) is</p><input aria-label="answer 5"><button type="button">Check</button><span class="fb"></span></div>
+    <div class="q" data-a="0011" data-fixed="1"><p>6. Work out 6 − 3 as 0110 + (two's complement of 0011). After dropping the extra carry, the 4-bit answer is</p><input aria-label="answer 6"><button type="button">Check</button><span class="fb"></span></div>
+    <p id="score" class="note"></p>
+  </div>
+  <p><a href="./">All workouts</a> · <a id="lecture" href="https://www.youtube.com/@theautomaton2268">Watch the lecture</a> (THE AUTOMATON)</p>
+  <footer>Automaton · Essential Concepts in Digital Electronics</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let steps = [], k = 0, timer = null, plan = null;
+function clean(s) { return (s || "").replace(/[^01]/g, "").slice(0, 8); }
+function makePlan() {
+  let A = clean($("a").value) || "0", B = clean($("b").value) || "0";
+  const sub = $("op").value === "-";
+  const n = Math.max(A.length, B.length);
+  A = A.padStart(n, "0"); B = B.padStart(n, "0");
+  let B2 = B, pre = "";
+  if (sub) {
+    const flip = B.split("").map(c => c === "1" ? "0" : "1").join("");
+    let v = (parseInt(flip, 2) + 1) & ((1 << n) - 1);
+    B2 = v.toString(2).padStart(n, "0");
+    pre = "Subtract " + B + ": flip it to " + flip + ", add 1 to get " + B2 + ". Now add.";
+  }
+  const st = []; let c = 0; const res = [];
+  for (let i = 0; i < n; i++) {
+    const x = +A[n - 1 - i], y = +B2[n - 1 - i], s = x + y + c;
+    const txt = x + " + " + y + (c ? " + carry 1" : "") + " = " + (s >= 2 ? (s - 2 === 0 ? "10" : "11") : s) +
+      (s >= 2 ? "  →  write " + (s % 2) + ", carry 1" : "");
+    st.push({ col: i, bit: s % 2, carry: s >= 2 ? 1 : 0, txt });
+    res.push(s % 2); c = s >= 2 ? 1 : 0;
+  }
+  return { A, B, B2, n, sub, pre, st, carryOut: c };
+}
+function draw() {
+  const p = plan, n = p.n;
+  const g = $("grid"); g.style.setProperty("--n", n + 2); g.innerHTML = "";
+  const cell = (cls, t) => { const d = document.createElement("div"); d.className = "cell " + cls; d.textContent = t; g.appendChild(d); };
+  const done = Math.min(k, p.st.length), fin = k >= p.st.length;
+  const active = k < p.st.length ? p.st[k].col : -1;
+  // carry row: above column j sits the carry out of column j-1 (column n is the extra left column)
+  cell("", "");
+  for (let j = n; j >= 0; j--) { const on = j >= 1 && (j - 1) < done && p.st[j - 1].carry; cell("carry" + (on ? " on" : ""), on ? "1" : ""); }
+  cell("", ""); cell("", ""); for (let j = n - 1; j >= 0; j--) cell("top" + (j === active ? " hl" : ""), p.A[n - 1 - j]);
+  cell("op", "+"); cell("", ""); for (let j = n - 1; j >= 0; j--) cell("bot" + (j === active ? " hl" : ""), p.B2[n - 1 - j]);
+  const r = document.createElement("div"); r.className = "rule"; g.appendChild(r);
+  cell("", "");
+  cell(fin && p.carryOut ? "res " + (p.sub ? "drop" : "in") : "", fin && p.carryOut ? "1" : "");
+  for (let j = n - 1; j >= 0; j--) cell("res" + (j < done ? " in" : ""), j < done ? String(p.st[j].bit) : "");
+  $("pre").textContent = p.pre;
+  $("sum").textContent = "";
+  if (!fin) { $("note").textContent = k === 0 ? "Press Next step or Play. We start with the right-most column." : p.st[k - 1].txt; return; }
+  const bits = p.st.map(s => s.bit).reverse().join(""), a = parseInt(p.A, 2), b = parseInt(p.B, 2);
+  if (p.sub) {
+    $("note").textContent = p.st[k - 1].txt + ".  " + (p.carryOut ? "We work in " + n + " bits, so drop the extra carry." : "No extra carry, so the answer is negative, in two's complement form.");
+    $("sum").textContent = p.carryOut ? p.A + " − " + p.B + " = " + bits + "   (" + a + " − " + b + " = " + (a - b) + ")"
+      : p.A + " − " + p.B + " → " + bits + " = −" + ((1 << n) - parseInt(bits, 2)) + " in two's complement   (" + a + " − " + b + " = " + (a - b) + ")";
+  } else {
+    $("note").textContent = p.st[k - 1].txt + ".  " + (p.carryOut ? "Bring the last carry down." : "Done.");
+    $("sum").textContent = p.A + " + " + p.B + " = " + (p.carryOut ? "1" : "") + bits + "   (" + a + " + " + b + " = " + (a + b) + ")";
+  }
+}
+function reset() { stopT(); plan = makePlan(); k = 0; draw(); }
+function stopT() { if (timer) { clearInterval(timer); timer = null; } }
+$("play").onclick = () => { reset(); timer = setInterval(() => { if (k >= plan.st.length) { stopT(); return; } k++; draw(); }, 1400); };
+$("step").onclick = () => { stopT(); if (!plan) reset(); if (k < plan.st.length) { k++; draw(); } };
+$("reset").onclick = reset;
+["a", "b", "op"].forEach(id => $(id).addEventListener("change", reset));
+reset();
+
+function tiles(lab, bits, delay) {
+  const row = document.createElement("div"); row.className = "tiles mono";
+  const l = document.createElement("div"); l.className = "tlab"; l.textContent = lab; row.appendChild(l);
+  bits.split("").forEach((c, i) => { const t = document.createElement("div"); t.className = "tile" + (c === "1" ? " one" : ""); t.textContent = c; t.style.opacity = 0; row.appendChild(t); setTimeout(() => { t.style.opacity = 1; }, delay + i * 90); });
+  return row;
+}
+$("tgo").onclick = () => {
+  const n = +$("tb").value, max = (1 << (n - 1)) - 1;
+  let v = Math.max(1, Math.min(max, parseInt($("tn").value) || 1)); $("tn").value = v;
+  const b = v.toString(2).padStart(n, "0");
+  const f = b.split("").map(c => c === "1" ? "0" : "1").join("");
+  const t = ((parseInt(f, 2) + 1) & ((1 << n) - 1)).toString(2).padStart(n, "0");
+  const box = $("twos"); box.innerHTML = "";
+  box.appendChild(tiles(v + " in " + n + " bits", b, 0));
+  box.appendChild(tiles("flip every bit", f, 700));
+  box.appendChild(tiles("add 1", t, 1400));
+  const p = document.createElement("p"); p.className = "sum mono"; p.style.opacity = 0; p.textContent = t + " = −" + v + " in " + n + "-bit two's complement";
+  box.appendChild(p); setTimeout(() => p.style.opacity = 1, 2200);
+};
+$("tgo").onclick();
+
+const hints = ["Start at the right. 0 + 1 = 1, then 1 + 1 = 10 (write 0, carry 1). Check: 14 + 7 = 21.",
+  "Borrow from the left: a borrow is worth 2. Check: 12 − 5 = 7.",
+  "Write 110 for the 1, a row of zeros for the 0, then 110 shifted two places, and add. Check: 6 × 5 = 30.",
+  "Flip every bit: each 0 becomes 1 and each 1 becomes 0.",
+  "Flip 0110 to 1001, then add 1.",
+  "The two's complement of 0011 is 1101. Add 0110 + 1101 = 10011 and drop the fifth bit."];
+const done = new Set();
+document.querySelectorAll(".q").forEach((q, i) => {
+  const inp = q.querySelector("input"), fb = q.querySelector(".fb");
+  const check = () => {
+    let v = inp.value.replace(/\s/g, "");
+    let a = q.dataset.a;
+    let ok = q.dataset.fixed ? v === a : (v.replace(/^0+(?=.)/, "") === a.replace(/^0+(?=.)/, ""));
+    fb.className = "fb " + (ok ? "ok" : "no");
+    fb.textContent = ok ? "Correct" : "Not yet. Hint: " + hints[i];
+    if (ok) done.add(i);
+    $("score").textContent = done.size + " of 6 correct" + (done.size === 6 ? ". Well done, you are ready for Session 4." : "");
+  };
+  q.querySelector("button").onclick = check;
+  inp.onkeydown = e => { if (e.key === "Enter") check(); };
+});
+</script>
+</body>
+</html>
