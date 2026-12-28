@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signed numbers</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; background:var(--ind2); padding:16px; border-radius:16px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--soft); }
+  input, select { font:inherit; font-size:20px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:var(--white); width:130px; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:11px 18px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.4; cursor:default; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  table { border-collapse:collapse; margin-top:18px; font-size:clamp(20px,3.2vw,30px); }
+  th { text-align:left; color:var(--soft); font-size:13px; font-weight:600; letter-spacing:.06em; padding:0 26px 6px 0; }
+  th.rem { color:var(--mint); }
+  td { padding:6px 26px 6px 0; }
+  tr.row { opacity:0; transform:translateX(30px); transition:all .45s ease; }
+  tr.row.show { opacity:1; transform:none; }
+  .chip { display:inline-grid; place-items:center; min-width:52px; height:52px; border-radius:12px; border:2px solid var(--mint); background:var(--dim); color:var(--mint); transition:all .35s ease; }
+  .chip.lit { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .result { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:18px; font-size:clamp(24px,4vw,36px); }
+  .digit { display:inline-grid; place-items:center; width:56px; height:64px; border-radius:12px; background:var(--mint); color:var(--ind); font-weight:700; transform:scale(.2); opacity:0; transition:all .35s cubic-bezier(.3,1.6,.5,1); }
+  .digit.in { transform:none; opacity:1; }
+  .weights { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+  .w { width:104px; border-radius:14px; border:2px solid var(--mint); background:var(--dim); text-align:center; padding:10px 4px; transition:all .35s ease; }
+  .w .lab { font-size:13px; color:var(--soft); }
+  .w .d { font-size:40px; font-weight:700; }
+  .w .c { font-size:20px; color:var(--soft); }
+  .w.on { background:var(--mint); color:var(--ind); }
+  .w.on .lab, .w.on .c { color:var(--ind); }
+  .sum { margin-top:14px; font-size:clamp(20px,3vw,28px); }
+  .bulbs { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+  .bulb { width:68px; height:68px; border-radius:50%; border:3px solid var(--mint); background:var(--dim); color:#7874AA; font-size:30px; font-weight:700; display:grid; place-items:center; cursor:pointer; transition:all .25s ease; }
+  .bulb.on { background:var(--mint); color:var(--ind); box-shadow:0 0 26px rgba(51,214,181,.6); }
+  .bulbw { text-align:center; color:var(--soft); font-size:13px; margin-top:6px; }
+  .readout { display:flex; gap:36px; margin-top:16px; font-size:30px; }
+  .readout span.l { display:block; font-size:12px; color:var(--soft); letter-spacing:.08em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; }
+  .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font-size:18px; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:#FF9C8A; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+
+  .grid { display:grid; grid-template-columns:repeat(var(--n),60px); gap:6px; margin-top:18px; font-size:30px; justify-content:start; }
+  .cell { height:60px; display:grid; place-items:center; border-radius:12px; }
+  .cell.carry { height:40px; font-size:18px; color:#FFC45C; }
+  .cell.carry.on { background:rgba(255,196,92,.14); border:2px solid #FFC45C; border-radius:50%; width:40px; justify-self:center; }
+  .cell.top, .cell.bot { background:var(--dim); }
+  .cell.res { background:transparent; border:2px dashed var(--dim); }
+  .cell.res.in { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .cell.res.drop { background:transparent; color:#FF9C8A; border-color:#FF9C8A; text-decoration:line-through; }
+  .cell.op { color:var(--mint); background:transparent; }
+  .cell.hl { outline:3px solid #6E84D8; }
+  .rule { height:3px; background:var(--mint); grid-column:1 / -1; }
+  .tiles { display:flex; gap:10px; margin:10px 0; align-items:center; flex-wrap:wrap; }
+  .tile { width:54px; height:62px; border-radius:12px; display:grid; place-items:center; font-size:30px; font-weight:700; border:2px solid var(--mint); background:var(--dim); transition:all .35s ease; }
+  .tile.one { background:var(--mint); color:var(--ind); }
+  .tlab { width:150px; flex-shrink:0; color:var(--soft); font-size:15px; }
+
+  .tiles { display:flex; gap:8px; flex-wrap:wrap; }
+  .t { width:52px; height:60px; display:grid; place-items:center; border-radius:12px; border:2px solid var(--mint); background:var(--dim); font-size:28px; font-weight:700; transition:all .3s ease; }
+  .t.one { background:var(--mint); color:var(--ind); }
+  .t.sign { outline:3px solid #FFC45C; outline-offset:3px; }
+  .t.extra { border-color:#FF9C8A; color:#FF9C8A; background:transparent; text-decoration:line-through; }
+  .rep { display:grid; grid-template-columns:200px 1fr; gap:14px 18px; align-items:center; margin-top:18px; }
+  .rep .nm { color:var(--soft); font-weight:600; }
+  .na { color:#FF9C8A; font-weight:600; }
+  .flag { display:inline-block; margin-top:14px; padding:10px 16px; border-radius:12px; font-weight:700; font-size:20px; }
+  .flag.ok { border:2px solid var(--mint); color:var(--mint); }
+  .flag.bad { border:2px solid #FF9C8A; color:#FF9C8A; background:rgba(255,122,110,.08); }
+  .interp { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+  .ib { background:var(--ind2); border-radius:14px; padding:12px 14px; }
+  .ib .l { color:var(--soft); font-size:13px; letter-spacing:.06em; }
+  .ib .v { font-size:32px; font-weight:700; margin-top:4px; }
+  .steps { margin-top:10px; color:var(--soft); font-size:17px; line-height:1.6; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.4 · Digital Electronics · Module 1</div>
+  <h1>Signed numbers</h1>
+  <p class="lead">Do this after the 1.4 video. Watch the lecture again here: <a href="https://youtu.be/fR6tg9OB-Cs">Session 4: Signed numbers</a>.</p>
+
+  <h2>1. One number, three ways</h2>
+  <div class="controls">
+    <label>Decimal number<input id="cv" type="number" value="-5"></label>
+    <label>Bits<select id="cb"><option>4</option><option>8</option></select></label>
+    <button class="primary" id="cgo">Show</button>
+  </div>
+  <div class="rep" id="crep"></div>
+  <div class="steps" id="csteps"></div>
+
+  <h2>2. Read a bit pattern</h2>
+  <p class="lead">Tap the bits to switch them on and off. The same pattern means different numbers in each system.</p>
+  <div class="bulbs" id="rb"></div>
+  <div class="interp" id="ri"></div>
+
+  <h2>3. Signed adder with overflow check</h2>
+  <div class="controls">
+    <label>A<input id="aa" type="number" value="5"></label>
+    <label>B<input id="ab" type="number" value="4"></label>
+    <label>Bits<select id="abits"><option>4</option><option>8</option></select></label>
+    <button class="primary" id="ago">Add</button>
+  </div>
+  <div id="aout"></div>
+
+  <h2>4. Self-check</h2>
+  <div class="quiz" id="quiz"></div>
+  <button class="primary" id="qcheck" style="margin-top:12px">Check my answers</button>
+  <div class="note" id="qscore"></div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>String(s).trim().replace(/[\u2212\u2013]/g,'-').replace(/\s+/g,'').toLowerCase();
+function tiles(bits,opts={}){
+  return '<span class="tiles mono">'+[...bits].map((b,i)=>`<span class="t ${b==='1'?'one':''} ${i===0&&opts.sign?'sign':''} ${opts.extra&&i===0?'extra':''}">${b}</span>`).join('')+'</span>';
+}
+const bin=(v,n)=>(v>>>0).toString(2).padStart(32,'0').slice(-n);
+function twos(v,n){ return bin(v<0?(1<<n)+v:v,n); }
+function signmag(v,n){ const m=Math.abs(v); if(m>(1<<(n-1))-1) return null; return (v<0?'1':'0')+bin(m,n-1); }
+function ones(v,n){ const m=Math.abs(v); if(m>(1<<(n-1))-1) return null; const p=bin(m,n); return v<0?[...p].map(b=>b==='1'?'0':'1').join(''):p; }
+function convert(){
+  const n=+$('cb').value, v=parseInt(norm($('cv').value),10);
+  const lo=-(1<<(n-1)), hi=(1<<(n-1))-1;
+  if(isNaN(v)){ $('crep').innerHTML='<span class="na">Type a whole number.</span>'; $('csteps').textContent=''; return; }
+  let h='';
+  const row=(nm,b,why)=>{ h+=`<div class="nm">${nm}</div><div>${b?tiles(b,{sign:true}):`<span class="na">${why}</span>`}</div>`; };
+  row('Sign-magnitude',signmag(v,n),`does not fit: range is −${hi} to +${hi}`);
+  row("One's complement",ones(v,n),`does not fit: range is −${hi} to +${hi}`);
+  row("Two's complement",(v>=lo&&v<=hi)?twos(v,n):null,`does not fit: range is ${lo} to +${hi}`);
+  $('crep').innerHTML=h;
+  if(v<0 && v>=lo){
+    const p=bin(-v===(1<<(n-1))?0:-v,n), f=[...p].map(b=>b==='1'?'0':'1').join('');
+    $('csteps').innerHTML = -v===(1<<(n-1)) ? `${v} has no positive partner in ${n} bits. Its pattern is ${twos(v,n)}: the left bit alone, worth ${lo}.`
+      : `Two's complement of ${v}: start with +${-v} = <span class="mono">${p}</span>, flip every bit = <span class="mono">${f}</span>, add 1 = <span class="mono">${twos(v,n)}</span>.`;
+  } else $('csteps').textContent = v>=0&&v<=hi ? 'Positive numbers look the same in all three systems: sign bit 0.' : '';
+}
+$('cgo').onclick=convert; convert();
+
+let RB=[1,0,1,1];
+function drawReader(){
+  const n=RB.length;
+  $('rb').innerHTML=RB.map((b,i)=>`<div><div class="bulb ${b?'on':''}" data-i="${i}">${b}</div><div class="bulbw">${i===0?'−'+(1<<(n-1)):(1<<(n-1-i))}</div></div>`).join('');
+  document.querySelectorAll('#rb .bulb').forEach(el=>el.onclick=()=>{RB[+el.dataset.i]^=1; drawReader();});
+  const s=RB.join(''), u=parseInt(s,2), neg=RB[0]===1, rest=parseInt(s.slice(1),2);
+  const sm=neg?(rest===0?'−0':'−'+rest):'+'+rest;
+  const oc=neg?(parseInt([...s.slice(1)].map(b=>b==='1'?'0':'1').join(''),2)===0?'−0':'−'+parseInt([...s.slice(1)].map(b=>b==='1'?'0':'1').join(''),2)):'+'+rest;
+  const tc=neg?u-(1<<n):u;
+  const fmt=x=>typeof x==='number'?(x>0?'+'+x:String(x).replace('-','−')):x;
+  $('ri').innerHTML=[['Unsigned',u],['Sign-magnitude',sm],["One's complement",oc],["Two's complement",fmt(tc)]].map(([l,v])=>`<div class="ib"><div class="l">${l}</div><div class="v mono">${v}</div></div>`).join('');
+}
+drawReader();
+
+function add(){
+  const n=+$('abits').value, lo=-(1<<(n-1)), hi=(1<<(n-1))-1;
+  const A=parseInt(norm($('aa').value),10), B=parseInt(norm($('ab').value),10);
+  if(isNaN(A)||isNaN(B)||A<lo||A>hi||B<lo||B>hi){ $('aout').innerHTML=`<p class="na">Both numbers must be between ${lo} and +${hi} for ${n} bits.</p>`; return; }
+  const a=twos(A,n), b=twos(B,n);
+  let c=0, carries=[], r='';
+  for(let i=n-1;i>=0;i--){ const s=+a[i]+ +b[i]+c; r=(s%2)+r; c=s>>1; carries.unshift(c); }
+  const full=(c?'1':'')+r, val=r[0]==='1'?parseInt(r,2)-(1<<n):parseInt(r,2);
+  const ovf=(a[0]===b[0])&&(r[0]!==a[0]);
+  const f=x=>(x>0?'+':'')+String(x).replace('-','−');
+  let h=`<div class="rep"><div class="nm">A = ${f(A)}</div><div>${tiles(a,{sign:true})}</div><div class="nm">B = ${f(B)}</div><div>${tiles(b,{sign:true})}</div>`;
+  h+=`<div class="nm">Raw sum</div><div>${c?tiles(full,{extra:true}):tiles(full)}</div><div class="nm">Keep ${n} bits</div><div>${tiles(r,{sign:true})}</div></div>`;
+  h+=`<div class="steps">${c?`A carry came out of the left column. In ${n}-bit two's complement we drop it.<br>`:''}The left bit of the answer is ${r[0]}, so the machine reads it as <b class="mono">${f(val)}</b>.</div>`;
+  h+= ovf ? `<div class="flag bad">Overflow! ${f(A)} + ${f(B)} = ${f(A+B)}, which does not fit in ${lo} to +${hi}. Both inputs had sign ${a[0]}, but the answer has sign ${r[0]}.</div>`
+          : `<div class="flag ok">No overflow. ${f(A)} + ${f(B)} = ${f(A+B)} ✓ ${a[0]!==b[0]?'(different signs never overflow)':''}</div>`;
+  $('aout').innerHTML=h;
+}
+$('ago').onclick=add; add();
+
+const Q=[
+ ["Write −6 in 4-bit two's complement.","1010","Start with 0110, flip to 1001, then add 1."],
+ ["Write −3 in 4-bit sign-magnitude.","1011","Sign bit 1, then 3 as 011."],
+ ["Write −3 in 4-bit one's complement.","1100","Flip every bit of 0011."],
+ ["What decimal number is 1101 in 4-bit two's complement?","-3","−8 + 4 + 1 = −3."],
+ ["Does 0110 + 0011 overflow in 4-bit two's complement? (yes or no)","yes","+6 + 3 = +9, but the largest is +7. Two positives gave a 1 in the sign bit."],
+ ["Add −8 and +3 in 4-bit two's complement. Write the 4-bit answer.","1011","1000 + 0011 = 1011, which is −5."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const ok=norm($('q'+i).value)===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
