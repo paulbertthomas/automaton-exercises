@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boolean algebra</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .ov { text-decoration:overline; text-decoration-thickness:2px; }
+  .eq { font-size:26px; font-weight:700; margin:10px 0; }
+  .sides { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+  .side { background:var(--ind); border-radius:12px; padding:12px 16px; min-width:200px; }
+  .side b { font-size:30px; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 2.2 · Digital Electronics · Module 2</div>
+  <h1>Boolean algebra</h1>
+  <p class="lead">Do this after the 2.2 video. Watch the lecture again here: <a href="https://youtu.be/0B82sn4DlDo">2.2 | Boolean Algebra</a>.</p>
+
+  <h2>1. Law checker</h2>
+  <p class="lead">Pick a law, then tap A, B and C. Both sides of the law always give the same answer. The table below proves it for every row.</p>
+  <select id="law"></select>
+  <div class="panel">
+    <div class="eq" id="eq"></div>
+    <div class="sw"><button class="toggle" id="ta"></button><button class="toggle" id="tb"></button><button class="toggle" id="tc"></button></div>
+    <div class="sides"><div class="side">Left side = <b class="mono" id="lv"></b></div><div class="side">Right side = <b class="mono" id="rv"></b></div></div>
+    <table class="tt" id="tt" style="margin-top:14px"></table>
+    <div class="rule" id="lrule"></div>
+  </div>
+
+  <h2>2. Break the bar, change the sign</h2>
+  <p class="lead">Use De Morgan's theorem. Choose the expression that is equal to the one shown.</p>
+  <div class="panel">
+    <div class="eq" id="dq"></div>
+    <div class="choices" id="dc"></div>
+    <div class="note" id="dfb"></div>
+    <button id="dnext" style="margin-top:10px">Next question</button>
+    <div class="note" id="dscore"></div>
+  </div>
+
+  <h2>3. Petrol pump puzzle</h2>
+  <p class="lead">Petrol only with a helmet AND a licence: P = H·L. Tap to change what the rider has.</p>
+  <div class="panel stair">
+    <div class="sw"><button class="toggle" id="th"></button><button class="toggle" id="tl"></button></div>
+    <div class="bulb" id="pump">NO</div>
+    <div class="note" id="pn" style="flex:1;min-width:220px"></div>
+  </div>
+
+  <h2>4. Self-check quiz</h2>
+  <p class="lead">Type your answer. For a bar, type an apostrophe after the letter, so A' means A with a bar.</p>
+  <div class="quiz" id="quiz"></div>
+  <button class="primary" id="qcheck" style="margin-top:12px">Check my answers</button>
+  <div class="note" id="qscore"></div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/[·.*]/g,'').replace(/’/g,"'");
+const o=x=>`<span class="ov">${x}</span>`;
+const LAWS=[
+ {n:"Identity (OR): A + 0 = A", h:`A + 0 = A`, l:(a,b,c)=>a|0, r:(a)=>a, v:'A', rule:"OR with 0 changes nothing."},
+ {n:"Null (AND): A · 0 = 0", h:`A · 0 = 0`, l:(a)=>a&0, r:()=>0, v:'A', rule:"AND with 0 is always 0."},
+ {n:"Complement: A + A' = 1", h:`A + ${o('A')} = 1`, l:(a)=>a|(1-a), r:()=>1, v:'A', rule:"One of A and its complement is always 1."},
+ {n:"Commutative: A + B = B + A", h:`A + B = B + A`, l:(a,b)=>a|b, r:(a,b)=>b|a, v:'AB', rule:"The order of the inputs does not matter."},
+ {n:"Distributive: A(B + C) = AB + AC", h:`A(B + C) = AB + AC`, l:(a,b,c)=>a&(b|c), r:(a,b,c)=>(a&b)|(a&c), v:'ABC', rule:"AND spreads over OR, just like in ordinary algebra."},
+ {n:"Boolean twin: A + BC = (A + B)(A + C)", h:`A + BC = (A + B)(A + C)`, l:(a,b,c)=>a|(b&c), r:(a,b,c)=>(a|b)&(a|c), v:'ABC', rule:"In Boolean algebra OR also spreads over AND. Ordinary algebra has no such rule."},
+ {n:"Absorption: A + AB = A", h:`A + AB = A`, l:(a,b)=>a|(a&b), r:(a)=>a, v:'AB', rule:"B is not needed. A swallows AB."},
+ {n:"De Morgan 1: (A·B)' = A' + B'", h:`${o('A·B')} = ${o('A')} + ${o('B')}`, l:(a,b)=>1-(a&b), r:(a,b)=>(1-a)|(1-b), v:'AB', rule:"Break the bar, change AND to OR."},
+ {n:"De Morgan 2: (A+B)' = A' · B'", h:`${o('A + B')} = ${o('A')} · ${o('B')}`, l:(a,b)=>1-(a|b), r:(a,b)=>(1-a)&(1-b), v:'AB', rule:"Break the bar, change OR to AND."}
+];
+let L=0,A=0,B=0,C=0;
+$('law').innerHTML=LAWS.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');
+$('law').onchange=()=>{ L=+$('law').value; drawLaw(); };
+function setT(el,v,lab){ el.innerHTML=v+'<small>'+lab+'</small>'; el.classList.toggle('on',!!v); }
+function drawLaw(){
+  const x=LAWS[L]; $('eq').innerHTML=x.h; setT($('ta'),A,'A'); setT($('tb'),B,'B'); setT($('tc'),C,'C');
+  $('tb').style.display=x.v.includes('B')?'':'none'; $('tc').style.display=x.v.includes('C')?'':'none';
+  const lv=x.l(A,B,C), rv=x.r(A,B,C); $('lv').textContent=lv; $('rv').textContent=rv;
+  const vs=x.v.split(''), n=vs.length; let h='<tr>'+vs.map(v=>`<th>${v}</th>`).join('')+'<th class="y">Left</th><th class="y">Right</th></tr>';
+  for(let k=0;k<(1<<n);k++){ const bits=vs.map((_,j)=>(k>>(n-1-j))&1); const a=bits[0],b=bits[1]||0,c=bits[2]||0;
+    const cur=a===A&&(n<2||b===B)&&(n<3||c===C); const l=x.l(a,b,c), r=x.r(a,b,c);
+    h+=`<tr class="${cur?'cur':''}">`+bits.map(v=>`<td class="mono">${v}</td>`).join('')+`<td class="mono ${l?'one':'zero'}">${l}</td><td class="mono ${r?'one':'zero'}">${r}</td></tr>`; }
+  $('tt').innerHTML=h; $('lrule').textContent=x.rule;
+}
+$('ta').onclick=()=>{A^=1;drawLaw();}; $('tb').onclick=()=>{B^=1;drawLaw();}; $('tc').onclick=()=>{C^=1;drawLaw();}; drawLaw();
+
+const DQ=[
+ [o('A·B'), [`${o('A')} + ${o('B')}`, `${o('A')} · ${o('B')}`, `A + B`], 0, "Break the bar over A·B and change AND to OR."],
+ [o('A + B'), [`${o('A')} + ${o('B')}`, `${o('A')} · ${o('B')}`, `A · B`], 1, "Break the bar over A + B and change OR to AND."],
+ [o(`A + ${o('B')}`), [`${o('A')} · B`, `A · ${o('B')}`, `${o('A')} + B`], 0, `Break the bar: ${o('A')} · ${o(o('B'))}. Two bars on B cancel, so you get ${o('A')} · B.`],
+ [o(`${o('A')} · ${o('B')}`), [`${o('A')} + ${o('B')}`, `A + B`, `A · B`], 1, "Break the bar and change · to +. The double bars cancel, leaving A + B."],
+ [o('A·B·C'), [`${o('A')} · ${o('B')} · ${o('C')}`, `${o('A')} + ${o('B')} + ${o('C')}`, `A + B + C`], 1, "De Morgan works for three inputs too: every AND becomes OR."],
+ [`${o('A')} + ${o('B')}`, [o('A + B'), o('A·B'), `A · B`], 1, "Read De Morgan backwards: two barred inputs ORed is one bar over AND. That is a NAND gate."]
+];
+let di=0, dscore=0, dans=false;
+function drawD(){ const q=DQ[di]; $('dq').innerHTML=`${q[0]} = ?`; $('dfb').textContent=''; dans=false;
+  $('dc').innerHTML=q[1].map((c,i)=>`<button data-i="${i}" class="mono">${c}</button>`).join('');
+  [...$('dc').children].forEach(b=>b.onclick=()=>{ if(dans) return; dans=true; const ok=+b.dataset.i===q[2]; if(ok) dscore++;
+    b.classList.add('sel'); $('dfb').className='note '+(ok?'ok':'no'); $('dfb').innerHTML=(ok?'Correct ✓ ':'Not quite. ')+q[3];
+    $('dscore').textContent=`Score: ${dscore} of ${di+1}`; }); }
+$('dnext').onclick=()=>{ di=(di+1)%DQ.length; if(di===0){ dscore=0; $('dscore').textContent=''; } drawD(); }; drawD();
+
+let H=1,LI=0;
+function pump(){ setT($('th'),H,'helmet'); setT($('tl'),LI,'licence'); const p=H&LI; $('pump').classList.toggle('on',!!p); $('pump').textContent=p?'PETROL':'NO';
+  $('pn').innerHTML=p?'Helmet AND licence: petrol ✓':`No petrol, because ${!H&&!LI?'there is no helmet AND no licence':(!H?'there is no helmet':'there is no licence')}. That is ${o('P')} = ${o('H')} + ${o('L')}: no helmet OR no licence is enough to stop you.`; }
+$('th').onclick=()=>{H^=1;pump();}; $('tl').onclick=()=>{LI^=1;pump();}; pump();
+
+const Q=[
+ ["A + 1 = ?","1","OR with 1 is always 1 (null law)."],
+ ["A · A' = ?","0","A and its complement are never both 1."],
+ ["Simplify A + AB","a","Absorption: A swallows AB."],
+ ["Simplify AB + AB'","a","Take A out: A(B + B') = A · 1 = A."],
+ ["(A · B)' = A' ? B'. Type the missing sign.","+","Break the bar, change the sign: AND becomes OR."],
+ ["Simplify (A + B')' and type it with apostrophes","a'b","Break the bar: A' · B'' and the two bars on B cancel, giving A'B."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ let v=norm($('q'+i).value); if(i===5&&v==="ba'") v="a'b"; const ok=v===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
