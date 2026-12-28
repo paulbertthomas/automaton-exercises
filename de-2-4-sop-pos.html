@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard forms: SOP and POS</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .ov { text-decoration:overline; text-decoration-thickness:2px; }
+  .eq { font-size:26px; font-weight:700; margin:10px 0; }
+  .sides { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+  .side { background:var(--ind); border-radius:12px; padding:12px 16px; min-width:200px; }
+  .side b { font-size:30px; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+  .wire { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 12px; align-items:center; margin-top:10px; }
+  .wire .g { font-weight:700; color:var(--amber); }
+  .targets { display:flex; flex-wrap:wrap; gap:8px; }
+  .res { font-size:18px; font-weight:700; margin-top:10px; min-height:1.4em; }
+  .cnt td input { width:64px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  table.cnt { border-collapse:separate; border-spacing:10px 6px; font-size:18px; }
+  table.cnt th { color:var(--soft); font-size:14px; }
+  .ycell { width:58px; height:44px; font:inherit; font-size:22px; font-weight:700; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#8C89C8; cursor:pointer; }
+  .ycell.on { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .out { font-size:22px; line-height:1.7; word-break:break-word; }
+  .lbl { color:var(--soft); font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-top:12px; }
+  .nums { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .num { width:48px; height:48px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:22px; border:2px solid var(--dim); }
+  .num.in { background:rgba(51,214,181,.18); border-color:var(--mint); color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 2.4 · Digital Electronics · Module 2</div>
+  <h1>Standard forms: SOP and POS</h1>
+  <p class="lead">Do this after the 2.4 video. Build a truth table and watch its SOP and POS appear, practise turning Σm into ΠM, then try the self-check.</p>
+
+  <h2>1. Truth table to SOP and POS</h2>
+  <p class="lead">Tap a Y cell to switch it between 0 and 1. The canonical SOP uses the rows where Y = 1; the canonical POS uses the rows where Y = 0.</p>
+  <div class="targets" id="presets"></div>
+  <div class="panel play">
+    <table class="tt" id="tt"></table>
+    <div>
+      <div class="lbl">Σm (rows with Y = 1)</div><div class="out mono ok" id="sm"></div>
+      <div class="lbl">Canonical SOP</div><div class="out mono" id="sop"></div>
+      <div class="lbl">ΠM (rows with Y = 0)</div><div class="out mono" id="pm" style="color:var(--amber)"></div>
+      <div class="lbl">Canonical POS</div><div class="out mono" id="pos"></div>
+    </div>
+  </div>
+
+  <h2>2. Σm to ΠM</h2>
+  <p class="lead">For a 3-input function, type the ΠM numbers (comma separated) and press Check.</p>
+  <div class="panel">
+    <div class="eq mono" id="pq"></div>
+    <div class="nums" id="pnums"></div>
+    <input class="mono" id="pin" style="width:220px;font:inherit;font-size:20px;padding:8px 10px;border-radius:10px;border:2px solid var(--dim);background:var(--ind);color:#fff" placeholder="e.g. 0, 3, 5" autocomplete="off">
+    <button class="primary" id="pcheck">Check</button> <button id="pnext">New one</button>
+    <div class="note" id="pfb"></div>
+  </div>
+
+  <h2>3. Self-check</h2>
+  <div class="quiz">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
+const bits=i=>[(i>>2)&1,(i>>1)&1,i&1];
+const ov=s=>`<span class="ov">${s}</span>`;
+const mint=i=>bits(i).map((b,j)=>b?'ABC'[j]:ov('ABC'[j])).join('');
+const maxt=i=>'('+bits(i).map((b,j)=>b?ov('ABC'[j]):'ABC'[j]).join(' + ')+')';
+let Y=[0,0,0,1,0,1,1,1];
+const P={'Majority':[0,0,0,1,0,1,1,1],'AND':[0,0,0,0,0,0,0,1],'OR':[0,1,1,1,1,1,1,1],'Odd parity':[0,1,1,0,1,0,0,1],'Clear':[0,0,0,0,0,0,0,0]};
+$('presets').innerHTML=Object.keys(P).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+[...$('presets').children].forEach(b=>b.onclick=()=>{ Y=P[b.dataset.k].slice(); draw(); });
+function draw(){
+  let h='<tr><th>#</th><th>A</th><th>B</th><th>C</th><th class="y">Y</th></tr>';
+  for(let r=0;r<8;r++){ const b=bits(r); h+=`<tr><td class="mono zero">${r}</td>`+b.map(v=>`<td class="mono ${v?'one':'zero'}">${v}</td>`).join('')+`<td><button class="ycell ${Y[r]?'on':''}" data-r="${r}">${Y[r]}</button></td></tr>`; }
+  $('tt').innerHTML=h; [...$('tt').querySelectorAll('.ycell')].forEach(b=>b.onclick=()=>{ Y[+b.dataset.r]^=1; draw(); });
+  const ones=[...Array(8).keys()].filter(r=>Y[r]), zeros=[...Array(8).keys()].filter(r=>!Y[r]);
+  $('sm').textContent='Y = Σm('+ones.join(', ')+')'; $('pm').textContent='Y = ΠM('+zeros.join(', ')+')';
+  $('sop').innerHTML=ones.length? 'Y = '+ones.map(mint).join(' + ') : 'Y = 0 (no rows with Y = 1)';
+  $('pos').innerHTML=zeros.length? 'Y = '+zeros.map(maxt).join(' · ') : 'Y = 1 (no rows with Y = 0)';
+}
+draw();
+
+let PQ=[];
+function newP(){ do{ PQ=[...Array(8).keys()].filter(()=>Math.random()<0.5); }while(PQ.length<2||PQ.length>6);
+  $('pq').textContent='Y = Σm('+PQ.join(', ')+')  →  Y = ΠM( ? )'; $('pin').value=''; $('pfb').textContent='';
+  $('pnums').innerHTML=[...Array(8).keys()].map(i=>`<div class="num ${PQ.includes(i)?'in':''}">${i}</div>`).join(''); }
+$('pnext').onclick=newP;
+$('pcheck').onclick=()=>{ const want=[...Array(8).keys()].filter(i=>!PQ.includes(i)).join(',');
+  const got=$('pin').value.split(/[^0-9]+/).filter(Boolean).map(Number).sort((a,b)=>a-b).join(',');
+  const ok=got===want; $('pfb').className='note '+(ok?'ok':'no');
+  $('pfb').textContent=ok?'Correct ✓ ΠM lists exactly the numbers that Σm leaves out.':`Not yet. The answer is ΠM(${want.split(',').join(', ')}): every number from 0 to 7 that is not in Σm.`; };
+newP();
+
+const Q=[
+ ["In SOP, the AND terms are joined by which operation?","or","Sum of Products: products (AND terms) added with OR."],
+ ["In POS, the OR terms are joined by which operation?","and","Product of Sums: sums (OR terms) multiplied with AND."],
+ ["How many minterms does a 3-variable function have?","8","2 to the power 3 = 8 rows, so 8 minterms."],
+ ["Row 5 is A B C = 1 0 1. Write its minterm with an apostrophe for the bar.","ab'c","0 gets a bar, 1 gets none: A B' C."],
+ ["Row 2 is A B C = 0 1 0. Write its maxterm with apostrophes, like a+b'+c.","a+b'+c","For a maxterm 1 gets a bar and 0 gets none: A + B' + C."],
+ ["Y = Σm(0, 2, 4, 6). Write the ΠM numbers, comma separated.","1,3,5,7","ΠM lists the rows that Σm leaves out."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ let v=norm($('q'+i).value).replace(/[()]/g,''); if(i===5) v=v.split(/[^0-9]+/).filter(Boolean).sort().join(','); const ok=v===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
