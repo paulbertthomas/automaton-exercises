@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal gates</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .ov { text-decoration:overline; text-decoration-thickness:2px; }
+  .eq { font-size:26px; font-weight:700; margin:10px 0; }
+  .sides { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+  .side { background:var(--ind); border-radius:12px; padding:12px 16px; min-width:200px; }
+  .side b { font-size:30px; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+  .wire { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 12px; align-items:center; margin-top:10px; }
+  .wire .g { font-weight:700; color:var(--amber); }
+  .targets { display:flex; flex-wrap:wrap; gap:8px; }
+  .res { font-size:18px; font-weight:700; margin-top:10px; min-height:1.4em; }
+  .cnt td input { width:64px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  table.cnt { border-collapse:separate; border-spacing:10px 6px; font-size:18px; }
+  table.cnt th { color:var(--soft); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 2.3 · Digital Electronics · Module 2</div>
+  <h1>Universal gates</h1>
+  <p class="lead">Do this after the 2.3 video. Wire NAND gates to build NOT, AND, OR and A + BC, fill in the gate count table, then try the self-check.</p>
+
+  <h2>1. Wire it with NAND gates</h2>
+  <p class="lead">Pick a target. For each NAND gate, choose what goes into its two inputs. The last gate you use is the output Y. The truth table tells you if your circuit matches the target.</p>
+  <div class="targets" id="targets"></div>
+  <div class="panel">
+    <div class="eq" id="tgt"></div>
+    <div class="wire" id="wire"></div>
+    <div class="res" id="wres"></div>
+    <table class="tt" id="wtt" style="margin-top:12px"></table>
+    <div class="note" id="whint"></div>
+  </div>
+
+  <h2>2. Gate count table</h2>
+  <p class="lead">How many gates does each basic gate need? Fill in the numbers and press Check.</p>
+  <div class="panel">
+    <table class="cnt" id="cnt"></table>
+    <div style="margin-top:10px"><button class="primary" id="ccheck">Check</button></div>
+    <div class="note" id="cres"></div>
+  </div>
+
+  <h2>3. AND-OR to NAND-NAND</h2>
+  <p class="lead">Each AND-OR expression below can be built as a NAND-NAND circuit. Pick how many NAND gates it needs (no extra inverters on the inputs).</p>
+  <div class="panel">
+    <div class="eq mono" id="nq"></div>
+    <div class="choices" id="nc"></div>
+    <div class="note" id="nfb"></div>
+    <div style="margin-top:10px"><button id="nnext">Next</button> <span id="nscore" class="note"></span></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="quiz">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
+const nand=(a,b)=>1-(a&b);
+const T=[
+ {k:'NOT', name:'Y = NOT A', vars:'A', f:(a)=>1-a, best:1, hint:'Join both inputs of one NAND to A.'},
+ {k:'AND', name:'Y = A · B', vars:'AB', f:(a,b)=>a&b, best:2, hint:'NAND A and B, then feed that output into both inputs of a second NAND.'},
+ {k:'OR', name:'Y = A + B', vars:'AB', f:(a,b)=>a|b, best:3, hint:'Invert A with one NAND, invert B with another, then NAND the two results.'},
+ {k:'NOR', name:'Y = NOR (A, B)', vars:'AB', f:(a,b)=>1-(a|b), best:4, hint:'Build OR with three NANDs, then add a fourth NAND as NOT.'},
+ {k:'A+BC', name:'Y = A + BC', vars:'ABC', f:(a,b,c)=>a|(b&c), best:3, hint:'G1 = NAND(B, C). G2 = NAND(A, A) gives A bar. G3 = NAND(G1, G2).'}
+];
+let ti=0, W=[];
+function opts(n){ const t=T[ti]; return ['—',...t.vars.split(''),...Array.from({length:n},(_,i)=>'G'+(i+1))]; }
+function setTarget(i){ ti=i; W=[[ '—','—'],['—','—'],['—','—'],['—','—']];
+  [...$('targets').children].forEach((b,j)=>b.classList.toggle('sel',j===i)); $('tgt').textContent=T[i].name; $('whint').textContent=''; drawWire(); }
+$('targets').innerHTML=T.map((t,i)=>`<button>${t.k}</button>`).join('');
+[...$('targets').children].forEach((b,i)=>b.onclick=()=>setTarget(i));
+function drawWire(){
+  let h=''; for(let g=0;g<4;g++){ const o=opts(g);
+    h+=`<span class="g">NAND G${g+1}</span>`+[0,1].map(p=>`<select data-g="${g}" data-p="${p}">${o.map(v=>`<option ${W[g][p]===v?'selected':''}>${v}</option>`).join('')}</select>`).join(''); }
+  $('wire').innerHTML=h;
+  [...$('wire').querySelectorAll('select')].forEach(s=>s.onchange=()=>{ W[+s.dataset.g][+s.dataset.p]=s.value; evalW(); });
+  evalW(); }
+function evalW(){ const t=T[ti], vs=t.vars.split(''), n=vs.length;
+  let last=-1; for(let g=0;g<4;g++) if(W[g][0]!=='—'&&W[g][1]!=='—') last=g;
+  let used=0; for(let g=0;g<4;g++) if(W[g][0]!=='—'||W[g][1]!=='—') used=g+1;
+  let h='<tr>'+vs.map(v=>`<th>${v}</th>`).join('')+'<th class="y">Target</th><th class="y">Your Y</th></tr>'; let all=true, ok=last>=0;
+  for(let k=0;k<(1<<n);k++){ const env={}; vs.forEach((v,j)=>env[v]=(k>>(n-1-j))&1); let bad=false;
+    for(let g=0;g<4;g++){ const [x,y]=W[g]; if(x==='—'||y==='—'){ env['G'+(g+1)]=null; continue; }
+      const a=env[x], b=env[y]; if(a==null||b==null){ env['G'+(g+1)]=null; bad=true; continue; } env['G'+(g+1)]=nand(a,b); }
+    const tv=t.f(...vs.map(v=>env[v])); const yv=last>=0?env['G'+(last+1)]:null; if(yv!==tv) all=false;
+    h+='<tr>'+vs.map(v=>`<td class="mono">${env[v]}</td>`).join('')+`<td class="mono ${tv?'one':'zero'}">${tv}</td><td class="mono ${yv?'one':'zero'}">${yv==null?'?':yv}</td></tr>`; }
+  $('wtt').innerHTML=h;
+  if(last<0){ $('wres').className='res'; $('wres').textContent='Choose inputs for G1 to start.'; return; }
+  if(all){ $('wres').className='res ok'; $('wres').textContent=`It works with ${last+1} NAND gate${last?'s':''}! `+(last+1>t.best?`Can you do it with ${t.best}?`:'That is the smallest number.'); }
+  else { $('wres').className='res no'; $('wres').textContent=`Y is G${last+1}. Some rows don't match yet.`; }
+  $('whint').innerHTML=all?'':`<button id="hb">Show a hint</button>`; const hb=$('hb'); if(hb) hb.onclick=()=>{ $('whint').textContent='Hint: '+t.hint; };
+}
+setTarget(0);
+
+const C=[['NOT',1,1],['AND',2,3],['OR',3,2]];
+$('cnt').innerHTML='<tr><th>Gate</th><th>NAND gates</th><th>NOR gates</th></tr>'+C.map((r,i)=>`<tr><td><b>${r[0]}</b></td><td><input id="cn${i}" inputmode="numeric"></td><td><input id="co${i}" inputmode="numeric"></td></tr>`).join('');
+$('ccheck').onclick=()=>{ let s=0; C.forEach((r,i)=>{ [['cn',1],['co',2]].forEach(([p,j])=>{ const el=$(p+i); const ok=norm(el.value)===String(r[j]); s+=ok; el.style.borderColor=ok?'var(--mint)':'var(--coral)'; }); });
+  $('cres').className='note '+(s===6?'ok':'no'); $('cres').textContent=s===6?'All 6 correct ✓ NAND and NOR swap the counts for AND and OR.':`${s} of 6 correct. Remember: with NOR, OR needs 2 and AND needs 3.`; };
+
+const NQ=[
+ ['Y = AB + CD',[2,3,4],1,'Two NANDs for the AB and CD terms, one NAND in place of the OR: 3.'],
+ ['Y = AB + CD + EF',[3,4,6],1,'Three first-level NANDs and one 3-input NAND at the output: 4.'],
+ ['Y = ABC + DE',[3,2,5],0,'A 3-input NAND, a 2-input NAND, and one output NAND: 3.'],
+ ['Y = AB + C',[2,3,4],1,'C is a single literal, so it needs a NAND as NOT before the output NAND: NAND(A,B), NOT C, then the output NAND. That is 3.']
+];
+let ni=0, ns=0, na=false;
+function drawN(){ const q=NQ[ni]; $('nq').textContent=q[0]; $('nfb').textContent=''; na=false;
+  $('nc').innerHTML=q[1].map((c,i)=>`<button data-i="${i}">${c} NAND gates</button>`).join('');
+  [...$('nc').children].forEach(b=>b.onclick=()=>{ if(na) return; na=true; const ok=+b.dataset.i===q[2]; if(ok) ns++; b.classList.add('sel');
+    $('nfb').className='note '+(ok?'ok':'no'); $('nfb').textContent=(ok?'Correct ✓ ':'Not quite. ')+q[3]; $('nscore').textContent=`Score: ${ns} of ${ni+1}`; }); }
+$('nnext').onclick=()=>{ ni=(ni+1)%NQ.length; if(ni===0){ ns=0; $('nscore').textContent=''; } drawN(); }; drawN();
+
+const Q=[
+ ["Which two gates are called universal gates? (type them with a comma)","nand,nor","NAND and NOR can each build any circuit alone."],
+ ["How many NAND gates make an OR gate?","3","Invert A, invert B, then NAND them: 3."],
+ ["How many NOR gates make an OR gate?","2","NOR followed by NOR as NOT: 2."],
+ ["How many NAND gates are inside one 7400 IC?","4","The 7400 is a quad 2-input NAND IC."],
+ ["A NAND gate with both inputs joined to A gives which gate?","not","NAND(A, A) = A bar, a NOT gate."],
+ ["How many NAND gates build A + BC?","3","NAND(B,C), NAND(A,A), then NAND of the two: 3."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ let v=norm($('q'+i).value.replace(/\band\b/gi,',')).replace(/,+/g,','); if(i===0&&v==='nor,nand') v='nand,nor'; if(i===4) v=v.replace(/gate$/,''); const ok=v===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
