@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karnaugh maps</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .ov { text-decoration:overline; text-decoration-thickness:2px; }
+  .eq { font-size:26px; font-weight:700; margin:10px 0; }
+  .sides { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+  .side { background:var(--ind); border-radius:12px; padding:12px 16px; min-width:200px; }
+  .side b { font-size:30px; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+  .wire { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 12px; align-items:center; margin-top:10px; }
+  .wire .g { font-weight:700; color:var(--amber); }
+  .targets { display:flex; flex-wrap:wrap; gap:8px; }
+  .res { font-size:18px; font-weight:700; margin-top:10px; min-height:1.4em; }
+  .cnt td input { width:64px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  table.cnt { border-collapse:separate; border-spacing:10px 6px; font-size:18px; }
+  table.cnt th { color:var(--soft); font-size:14px; }
+  .ycell { width:58px; height:44px; font:inherit; font-size:22px; font-weight:700; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#8C89C8; cursor:pointer; }
+  .ycell.on { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .out { font-size:22px; line-height:1.7; word-break:break-word; }
+  .lbl { color:var(--soft); font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-top:12px; }
+  .nums { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .num { width:48px; height:48px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:22px; border:2px solid var(--dim); }
+  .num.in { background:rgba(51,214,181,.18); border-color:var(--mint); color:var(--mint); }
+  .km { border-collapse:separate; border-spacing:6px; font-size:22px; }
+  .km th { color:var(--soft); font-size:16px; padding:2px 8px; }
+  .km th.g { color:var(--amber); }
+  .kc { width:84px; height:76px; border-radius:12px; border:2px solid var(--dim); background:var(--ind); color:#8C89C8; font:inherit; font-size:30px; font-weight:700; cursor:pointer; position:relative; }
+  .kc.on { color:var(--mint); border-color:var(--mint); }
+  .kc .mi { position:absolute; left:6px; top:3px; font-size:11px; color:#8C89C8; font-weight:600; }
+  .kc .dots { position:absolute; right:6px; bottom:5px; display:flex; gap:3px; }
+  .kc .dots i { width:10px; height:10px; border-radius:50%; display:block; }
+  .chip { display:inline-block; padding:4px 12px; border-radius:10px; border:2px solid; margin:4px 6px 4px 0; font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 2.5 · Digital Electronics · Module 2</div>
+  <h1>Karnaugh maps</h1>
+  <p class="lead">Do this after the 2.5 video. Fill a K-map and watch its groups and shortest SOP appear, simplify a few on your own, then try the self-check.</p>
+
+  <h2>1. Fill the map</h2>
+  <p class="lead">Tap a cell to switch it between 0 and 1. The columns go in the order 00, 01, 11, 10. Each coloured dot marks the group a cell belongs to.</p>
+  <div class="targets" id="presets"></div>
+  <div class="panel play">
+    <table class="km" id="km"></table>
+    <div>
+      <div class="lbl">Σm (cells with 1)</div><div class="out mono ok" id="sm"></div>
+      <div class="lbl">Groups</div><div class="out mono" id="grp"></div>
+      <div class="lbl">Shortest SOP</div><div class="out mono" id="sop" style="color:var(--amber)"></div>
+    </div>
+  </div>
+
+  <h2>2. Simplify it yourself</h2>
+  <p class="lead">Draw the K-map on paper, then type the shortest SOP. Write a bar with an apostrophe: A' means A bar. Example: A'B + C</p>
+  <div class="panel">
+    <div class="eq mono" id="pq"></div>
+    <input class="mono" id="pin" style="width:260px;font:inherit;font-size:20px;padding:8px 10px;border-radius:10px;border:2px solid var(--dim);background:var(--ind);color:#fff" placeholder="e.g. A'B + C" autocomplete="off">
+    <button class="primary" id="pcheck">Check</button> <button id="pnext">New one</button>
+    <div class="note" id="pfb"></div>
+  </div>
+
+  <h2>3. Self-check</h2>
+  <div class="quiz">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const GRAY=[0,1,3,2], HDR=['00','01','11','10'];
+const COL=['#33D6B5','#FFC45C','#A096FF','#FF9C8A','#7FD3FF','#FFFFFF'];
+const ov=s=>`<span class="ov">${s}</span>`;
+// a cube is an array of 3 values: 0, 1 or 2 (2 = don't care)
+const covers=(c,m)=>[2,1,0].every((sh,i)=>c[i]===2||((m>>sh)&1)===c[i]);
+const cubeMins=c=>[...Array(8).keys()].filter(m=>covers(c,m));
+const lits=c=>c.filter(v=>v!==2).length;
+function termHTML(c){ if(lits(c)===0) return '1'; return c.map((v,i)=>v===2?'':(v?'ABC'[i]:ov('ABC'[i]))).join(''); }
+function termTXT(c){ if(lits(c)===0) return '1'; return c.map((v,i)=>v===2?'':'ABC'[i]+(v?'':"'")).join(''); }
+function minimal(on){
+  if(on.length===0) return [];
+  const cubes=[]; for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++) cubes.push([a,b,c]);
+  const imp=cubes.filter(c=>cubeMins(c).every(m=>on.includes(m)));
+  const prime=imp.filter(c=>!imp.some(d=>d!==c&&cubeMins(d).length>cubeMins(c).length&&cubeMins(c).every(m=>cubeMins(d).includes(m))));
+  let best=null;
+  for(let mask=1;mask<(1<<prime.length);mask++){
+    const sel=prime.filter((_,i)=>mask>>i&1);
+    if(!on.every(m=>sel.some(c=>covers(c,m)))) continue;
+    const cost=[sel.length,sel.reduce((s,c)=>s+lits(c),0)];
+    if(!best||cost[0]<best.cost[0]||(cost[0]===best.cost[0]&&cost[1]<best.cost[1])) best={sel,cost};
+  }
+  return best.sel;
+}
+let Y=[0,0,0,1,0,1,1,1];
+const P={'Majority':[3,5,6,7],'Four corners':[0,2,4,6],'Video: your turn':[0,1,2,3,7],'Odd parity':[1,2,4,7],'All ones':[0,1,2,3,4,5,6,7],'Clear':[]};
+$('presets').innerHTML=Object.keys(P).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+[...$('presets').children].forEach(b=>b.onclick=()=>{ Y=[...Array(8).keys()].map(m=>P[b.dataset.k].includes(m)?1:0); draw(); });
+function draw(){
+  const on=[...Array(8).keys()].filter(m=>Y[m]); const g=minimal(on);
+  let h='<tr><th>A \\ BC</th>'+HDR.map(x=>`<th class="g mono">${x}</th>`).join('')+'</tr>';
+  for(let r=0;r<2;r++){ h+=`<tr><th class="mono">${r}</th>`;
+    for(let j=0;j<4;j++){ const m=r*4+GRAY[j]; const dots=g.map((c,i)=>covers(c,m)?`<i style="background:${COL[i%COL.length]}"></i>`:'').join('');
+      h+=`<td><button class="kc ${Y[m]?'on':''}" data-m="${m}"><span class="mi">m${m}</span>${Y[m]}<span class="dots">${dots}</span></button></td>`; }
+    h+='</tr>'; }
+  $('km').innerHTML=h; [...$('km').querySelectorAll('.kc')].forEach(b=>b.onclick=()=>{ Y[+b.dataset.m]^=1; draw(); });
+  $('sm').textContent='Y = Σm('+on.join(', ')+')';
+  $('grp').innerHTML=g.length? g.map((c,i)=>`<span class="chip" style="border-color:${COL[i%COL.length]};color:${COL[i%COL.length]}">${cubeMins(c).length} cell${cubeMins(c).length>1?'s':''}: ${termHTML(c)}</span>`).join('') : 'no 1s, no groups';
+  $('sop').innerHTML='Y = '+(g.length? g.map(termHTML).join(' + ') : '0');
+}
+draw();
+
+// parse a typed SOP like A'B + C  into a truth table
+function evalSOP(s){
+  s=s.replace(/\s+/g,'').replace(/[’‘`´]/g,"'").replace(/[·.*]/g,'').toUpperCase();
+  if(!s) return null;
+  if(!/^[ABC'~+01]+$/.test(s)) return null;
+  const terms=s.split('+'); if(terms.some(t=>!t)) return null;
+  const parsed=[];
+  for(const t of terms){ const L=[]; let i=0;
+    while(i<t.length){ let neg=false; if(t[i]==='~'){neg=true;i++;}
+      const ch=t[i]; if(!ch||!'ABC01'.includes(ch)) return null; i++;
+      while(t[i]==="'"){neg=!neg;i++;}
+      L.push([ch,neg]); }
+    parsed.push(L); }
+  return [...Array(8).keys()].map(m=>{ const v={A:(m>>2)&1,B:(m>>1)&1,C:m&1,'0':0,'1':1};
+    return parsed.some(L=>L.every(([ch,neg])=>(neg?1-v[ch]:v[ch])===1))?1:0; });
+}
+function costOf(s){ const t=s.replace(/\s+/g,'').toUpperCase().split('+'); return [t.length,(s.toUpperCase().match(/[ABC]/g)||[]).length]; }
+let PQ=[];
+function newP(){ do{ PQ=[...Array(8).keys()].filter(()=>Math.random()<0.5); }while(PQ.length<2||PQ.length>6);
+  $('pq').textContent='Y = Σm('+PQ.join(', ')+')'; $('pin').value=''; $('pfb').textContent=''; }
+$('pnext').onclick=newP;
+$('pcheck').onclick=()=>{
+  const g=minimal(PQ), ans=g.map(termTXT).join(' + '); const best=[g.length,g.reduce((s,c)=>s+lits(c),0)];
+  const tt=evalSOP($('pin').value);
+  const want=[...Array(8).keys()].map(m=>PQ.includes(m)?1:0);
+  let msg, ok=false;
+  if(!tt) msg="I couldn't read that. Use A, B, C, an apostrophe for a bar and + between terms, like A'B + C.";
+  else if(tt.join('')!==want.join('')) msg='Not yet: that expression gives a different truth table. One shortest answer is Y = '+ans+'.';
+  else { const c=costOf($('pin').value);
+    if(c[0]>best[0]||c[1]>best[1]) msg='Correct function, but it can be shorter. Try bigger groups. One shortest answer is Y = '+ans+'.';
+    else { ok=true; msg='Correct ✓ That is a shortest SOP.'; } }
+  $('pfb').className='note '+(ok?'ok':'no'); $('pfb').textContent=msg; };
+newP();
+
+const Q=[
+ ["Write the column order of a 3-variable K-map, comma separated.","00,01,11,10","Neighbours differ by one bit: 00, 01, 11, 10."],
+ ["How many cells does a 3-variable K-map have?","8","2 to the power 3 = 8."],
+ ["Can a group have 3 cells? Answer yes or no.","no","Groups have 1, 2, 4 or 8 cells."],
+ ["A group of 4 cells in a 3-variable map leaves how many letters in its term?","1","Each doubling drops one variable: 4 cells drop 2 of the 3."],
+ ["Y = Σm(0, 2, 4, 6). Write the shortest SOP, using an apostrophe for a bar.","c'","The four corners are one group; only C stays 0, so Y = C'."],
+ ["Y = Σm(4, 5, 6, 7). Write the shortest SOP.","a","The whole bottom row: only A stays 1."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ let v=$('q'+i).value.trim().toLowerCase().replace(/\s+/g,'').replace(/[’‘`´]/g,"'").replace(/^y=/,'');
+  if(i===4&&v==='~c') v="c'";
+  const ok=v===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
