@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic gates</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 2.1 · Digital Electronics · Module 2</div>
+  <h1>Logic gates</h1>
+  <p class="lead">Do this after the 2.1 video. Watch the lecture again here: <a href="https://youtu.be/E0FUMYCY-2M">Session 2.1: Logic gates</a>.</p>
+
+  <h2>1. Gate playground</h2>
+  <p class="lead">Pick a gate, then tap A and B to switch them between 0 and 1. The matching row of the truth table lights up.</p>
+  <div class="gates" id="gates"></div>
+  <div class="panel play">
+    <div>
+      <div class="sw"><button class="toggle" id="ta">0<small>A</small></button><button class="toggle" id="tb">0<small>B</small></button></div>
+      <svg id="sym" viewBox="0 0 420 200" width="100%" style="max-width:420px"></svg>
+      <div class="rule" id="rule"></div>
+    </div>
+    <div><table class="tt" id="tt"></table><div class="note" id="ic"></div></div>
+  </div>
+
+  <h2>2. The staircase light</h2>
+  <p class="lead">One bulb, a switch at the bottom of the stairs and one at the top. Flip either switch and see what the light does.</p>
+  <div class="panel stair">
+    <button class="toggle" id="s1">0<small>bottom</small></button>
+    <div class="bulb" id="bulb">OFF</div>
+    <button class="toggle" id="s2">0<small>top</small></button>
+    <div class="note" id="sn" style="flex-basis:100%"></div>
+  </div>
+
+  <h2>3. Mystery gate</h2>
+  <p class="lead">Here is a truth table with a hidden gate. Which gate is it? Press "New mystery" for another one.</p>
+  <div class="panel">
+    <table class="tt mys" id="mt"></table>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <select id="mg"></select><button class="primary" id="mcheck">Check</button><button id="mnew">New mystery</button>
+    </div>
+    <div class="note" id="mfb"></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="quiz" id="quiz"></div>
+  <button class="primary" id="qcheck" style="margin-top:12px">Check my answers</button>
+  <div class="note" id="qscore"></div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>String(s).trim().replace(/\s+/g,'').toLowerCase();
+const G={
+ AND:{f:(a,b)=>a&b, rule:"Output is 1 only when ALL inputs are 1.", ic:"IC 7408 (four AND gates)", eq:"Y = A·B"},
+ OR:{f:(a,b)=>a|b, rule:"Output is 1 when ANY input is 1.", ic:"IC 7432", eq:"Y = A + B"},
+ NOT:{f:(a)=>1-a, rule:"Output is the opposite of the input. Only A is used.", ic:"IC 7404 (six inverters)", eq:"Y = A̅"},
+ NAND:{f:(a,b)=>1-(a&b), rule:"AND followed by NOT: 0 only when both inputs are 1.", ic:"IC 7400", eq:"Y = (A·B)̅"},
+ NOR:{f:(a,b)=>1-(a|b), rule:"OR followed by NOT: 1 only when both inputs are 0.", ic:"IC 7402", eq:"Y = (A + B)̅"},
+ XOR:{f:(a,b)=>a^b, rule:"Output is 1 when the inputs are DIFFERENT.", ic:"IC 7486", eq:"Y = A ⊕ B"},
+ XNOR:{f:(a,b)=>1-(a^b), rule:"Output is 1 when the inputs are the SAME (an equality checker).", ic:"IC 74266", eq:"Y = (A ⊕ B)̅"}
+};
+const NAMES=Object.keys(G);
+let cur="AND", A=0, B=0;
+function body(k){
+  const base={AND:'and',NAND:'and',OR:'or',NOR:'or',XOR:'or',XNOR:'or',NOT:'not'}[k];
+  if(base==='and') return {d:'M140 50 H210 A50 50 0 0 1 210 150 H140 Z', tip:260, back:140};
+  if(base==='or') return {d:'M140 50 Q205 50 255 100 Q205 150 140 150 Q165 100 140 50 Z', tip:255, back:149};
+  return {d:'M150 58 L232 100 L150 142 Z', tip:232, back:150};
+}
+function drawSym(){
+  const k=cur, b=body(k), bub=['NAND','NOR','XNOR','NOT'].includes(k), y=G[k].f(A,B);
+  const c=v=>v?'#33D6B5':'#7A77B0';
+  let s=`<path d="${b.d}" fill="#2D2A5A" stroke="#fff" stroke-width="4"/>`;
+  if(k==='XOR'||k==='XNOR') s+=`<path d="M128 50 Q153 100 128 150" fill="none" stroke="#fff" stroke-width="4"/>`;
+  let tip=b.tip; if(bub){ s+=`<circle cx="${tip+9}" cy="100" r="9" fill="#2D2A5A" stroke="#fff" stroke-width="4"/>`; tip+=18; }
+  const back=(k==='XOR'||k==='XNOR')?136:b.back;
+  if(k==='NOT'){ s+=`<line x1="40" y1="100" x2="${back}" y2="100" stroke="${c(A)}" stroke-width="5"/><text x="20" y="108" fill="${c(A)}" font-size="26">${A}</text>`; }
+  else { s+=`<line x1="40" y1="75" x2="${back}" y2="75" stroke="${c(A)}" stroke-width="5"/><line x1="40" y1="125" x2="${back}" y2="125" stroke="${c(B)}" stroke-width="5"/>`+
+          `<text x="16" y="83" fill="${c(A)}" font-size="26">${A}</text><text x="16" y="133" fill="${c(B)}" font-size="26">${B}</text>`; }
+  s+=`<line x1="${tip}" y1="100" x2="${tip+70}" y2="100" stroke="${c(y)}" stroke-width="5"/><text x="${tip+80}" y="110" fill="${c(y)}" font-size="34" font-weight="700">${y}</text>`;
+  s+=`<text x="200" y="190" fill="#C9C6E8" font-size="20" text-anchor="middle">${k} · ${G[k].eq}</text>`;
+  $('sym').innerHTML=s;
+}
+function drawTT(){
+  const k=cur, rows=k==='NOT'?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+  let h='<tr>'+(k==='NOT'?'<th>A</th>':'<th>A</th><th>B</th>')+'<th class="y">Y</th></tr>';
+  rows.forEach(r=>{ const y=G[k].f(...r); const isCur=k==='NOT'?r[0]===A:(r[0]===A&&r[1]===B);
+    h+=`<tr class="${isCur?'cur':''}">`+r.map(v=>`<td class="mono">${v}</td>`).join('')+`<td class="mono ${y?'one':'zero'}">${y}</td></tr>`; });
+  $('tt').innerHTML=h; $('rule').textContent=G[k].rule; $('ic').textContent='Comes as '+G[k].ic+'.';
+}
+function setT(el,v,lab){ el.innerHTML=v+'<small>'+lab+'</small>'; el.classList.toggle('on',!!v); }
+function refresh(){ setT($('ta'),A,'A'); setT($('tb'),B,'B'); $('tb').style.visibility=cur==='NOT'?'hidden':'visible'; drawSym(); drawTT();
+  [...$('gates').children].forEach(b=>b.classList.toggle('sel',b.textContent===cur)); }
+$('gates').innerHTML=NAMES.map(n=>`<button>${n}</button>`).join('');
+[...$('gates').children].forEach(b=>b.onclick=()=>{ cur=b.textContent; refresh(); });
+$('ta').onclick=()=>{ A^=1; refresh(); }; $('tb').onclick=()=>{ B^=1; refresh(); };
+refresh();
+
+let S1=0,S2=0;
+function stair(){ setT($('s1'),S1,'bottom'); setT($('s2'),S2,'top'); const on=S1^S2; $('bulb').classList.toggle('on',!!on); $('bulb').textContent=on?'ON':'OFF';
+  $('sn').textContent=`Bottom ${S1}, top ${S2}: the switches are ${S1===S2?'the same':'different'}, so the light is ${on?'ON':'OFF'}. That is the XOR rule.`; }
+$('s1').onclick=()=>{ S1^=1; stair(); }; $('s2').onclick=()=>{ S2^=1; stair(); }; stair();
+
+const TWO=NAMES.filter(n=>n!=='NOT'); let mys='NOR';
+$('mg').innerHTML='<option value="">Choose a gate</option>'+TWO.map(n=>`<option>${n}</option>`).join('');
+function newMys(){ let n; do { n=TWO[Math.floor(Math.random()*TWO.length)]; } while(n===mys); mys=n;
+  let h='<tr><th>A</th><th>B</th><th class="y">Y</th></tr>'; [[0,0],[0,1],[1,0],[1,1]].forEach(r=>{ const y=G[mys].f(...r); h+=`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono ${y?'one':'zero'}">${y}</td></tr>`; });
+  $('mt').innerHTML=h; $('mg').value=''; $('mfb').textContent=''; }
+$('mnew').onclick=newMys;
+$('mcheck').onclick=()=>{ const g=$('mg').value; if(!g){ $('mfb').textContent='Choose a gate first.'; return; }
+  $('mfb').className='note '+(g===mys?'ok':'no'); $('mfb').textContent=g===mys?`Correct ✓ It is ${mys}. ${G[mys].rule}`:`Not yet. Look at the row where both inputs are 1, then the row where both are 0.`; };
+newMys();
+
+const Q=[
+ ["A 3-input AND gate gets 1, 1, 0. What is the output?","0","AND gives 1 only when every input is 1."],
+ ["A 3-input OR gate gets 0, 0, 1. What is the output?","1","OR gives 1 when any input is 1."],
+ ["Which gate gives 1 only when both inputs are 0?","nor","It is OR followed by NOT."],
+ ["XOR with inputs 1 and 1. What is the output?","0","XOR gives 1 only when the inputs are different."],
+ ["NAND with inputs 1 and 0. What is the output?","1","AND gives 0, and the bubble flips it to 1."],
+ ["Which IC number has four NAND gates?","7400","It is the one we use most in the lab."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const ok=norm($('q'+i).value)===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
