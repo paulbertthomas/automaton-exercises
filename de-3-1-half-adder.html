@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half adder</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 20px; }
+  .mono { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary, button.sel { background:var(--mint); color:var(--ind); }
+  .gates { display:flex; flex-wrap:wrap; gap:8px; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(260px,1.3fr) 1fr; gap:18px; align-items:center; }
+  @media (max-width:700px){ .play { grid-template-columns:1fr; } }
+  .sw { display:flex; gap:14px; margin-bottom:10px; }
+  .toggle { width:84px; height:84px; border-radius:16px; border:3px solid var(--mint); background:var(--dim); color:var(--white); font-size:34px; font-weight:700; cursor:pointer; display:grid; place-items:center; transition:all .2s ease; }
+  .toggle.on { background:var(--mint); color:var(--ind); box-shadow:0 0 22px rgba(51,214,181,.55); }
+  .toggle small { display:block; font-size:12px; font-weight:600; }
+  svg text { font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace; }
+  table.tt { border-collapse:separate; border-spacing:0 4px; font-size:24px; }
+  table.tt th { color:var(--soft); font-size:14px; padding:0 20px 4px 12px; text-align:center; }
+  table.tt th.y { color:var(--amber); }
+  table.tt td { padding:6px 20px 6px 12px; text-align:center; }
+  table.tt tr.cur td { background:rgba(255,196,92,.16); }
+  table.tt tr.cur td:first-child { border-radius:10px 0 0 10px; } table.tt tr.cur td:last-child { border-radius:0 10px 10px 0; }
+  .one { color:var(--mint); font-weight:700; } .zero { color:#8C89C8; }
+  .rule { margin-top:10px; color:var(--amber); font-weight:600; }
+  .stair { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .bulb { width:110px; height:110px; border-radius:50%; border:3px solid #fff; background:var(--dim); display:grid; place-items:center; font-weight:700; color:#8C89C8; transition:all .25s ease; }
+  .bulb.on { background:#FFD66E; color:var(--ind); box-shadow:0 0 50px rgba(255,214,110,.8); }
+  .mys td input { width:58px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  select { font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { color:var(--soft); margin-top:12px; min-height:1.4em; }
+  .quiz { background:var(--ind2); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  .q { margin:14px 0; } .q p { margin:0 0 8px; font-size:18px; }
+  .q input { width:170px; font:inherit; font-size:18px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .q .fb { margin-left:10px; font-weight:600; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .ov { text-decoration:overline; text-decoration-thickness:2px; }
+  .eq { font-size:26px; font-weight:700; margin:10px 0; }
+  .sides { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+  .side { background:var(--ind); border-radius:12px; padding:12px 16px; min-width:200px; }
+  .side b { font-size:30px; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  a { color:var(--mint); }
+  footer { margin-top:40px; color:#8C89C8; font-size:13px; }
+  .wire { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 12px; align-items:center; margin-top:10px; }
+  .wire .g { font-weight:700; color:var(--amber); }
+  .targets { display:flex; flex-wrap:wrap; gap:8px; }
+  .res { font-size:18px; font-weight:700; margin-top:10px; min-height:1.4em; }
+  .cnt td input { width:64px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  table.cnt { border-collapse:separate; border-spacing:10px 6px; font-size:18px; }
+  table.cnt th { color:var(--soft); font-size:14px; }
+  .ycell { width:58px; height:44px; font:inherit; font-size:22px; font-weight:700; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#8C89C8; cursor:pointer; }
+  .ycell.on { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .out { font-size:22px; line-height:1.7; word-break:break-word; }
+  .lbl { color:var(--soft); font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-top:12px; }
+  .nums { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .num { width:48px; height:48px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:22px; border:2px solid var(--dim); }
+  .num.in { background:rgba(51,214,181,.18); border-color:var(--mint); color:var(--mint); }
+  .km { border-collapse:separate; border-spacing:6px; font-size:22px; }
+  .km th { color:var(--soft); font-size:16px; padding:2px 8px; }
+  .km th.g { color:var(--amber); }
+  .kc { width:84px; height:76px; border-radius:12px; border:2px solid var(--dim); background:var(--ind); color:#8C89C8; font:inherit; font-size:30px; font-weight:700; cursor:pointer; position:relative; }
+  .kc.on { color:var(--mint); border-color:var(--mint); }
+  .kc .mi { position:absolute; left:6px; top:3px; font-size:11px; color:#8C89C8; font-weight:600; }
+  .kc .dots { position:absolute; right:6px; bottom:5px; display:flex; gap:3px; }
+  .kc .dots i { width:10px; height:10px; border-radius:50%; display:block; }
+  .chip { display:inline-block; padding:4px 12px; border-radius:10px; border:2px solid; margin:4px 6px 4px 0; font-weight:700; }
+</style>
+<style>
+  .circ svg { width:100%; height:auto; max-width:560px; display:block; }
+  .big { font-size:30px; font-weight:700; }
+  .cols { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 10px; }
+  .addgrid { font-size:40px; line-height:1.25; text-align:right; display:inline-block; padding:10px 18px; background:var(--ind); border-radius:12px; }
+  .addgrid .c { color:var(--amber); font-size:24px; }
+  .bad { color:var(--coral); font-weight:600; }
+  .fill td input { width:56px; font:inherit; font-size:20px; text-align:center; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 3.1 · Module 3</div>
+  <h1>Half adder</h1>
+  <p class="lead">A half adder adds two bits. Sum S = A ⊕ B (XOR). Carry C = AB (AND). Do this after the 3.1 video.</p>
+
+  <h2>1. Try the half adder</h2>
+  <div class="panel">
+    <div class="play">
+      <div>
+        <div class="sw">
+          <div class="toggle" id="tA">0<small>A</small></div>
+          <div class="toggle" id="tB">0<small>B</small></div>
+        </div>
+        <div class="circ" id="circ"></div>
+      </div>
+      <div>
+        <table class="tt mono" id="tt"><tr><th>A</th><th>B</th><th class="y">S</th><th class="y">C</th></tr></table>
+        <div class="rule" id="sumtxt"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. Why "half"? Add two 2-bit numbers</h2>
+  <p class="lead">Pick two numbers from 0 to 3. The right column needs only A and B. The left column also needs the carry from the right, which is three inputs.</p>
+  <div class="panel">
+    <div>First number: <span class="cols" id="px"></span></div>
+    <div>Second number: <span class="cols" id="py"></span></div>
+    <div class="play">
+      <div class="addgrid mono" id="add"></div>
+      <div class="note" id="addnote"></div>
+    </div>
+  </div>
+
+  <h2>3. Fill in the outputs yourself</h2>
+  <div class="panel">
+    <table class="tt mono fill" id="fill"><tr><th>A</th><th>B</th><th class="y">S</th><th class="y">C</th></tr></table>
+    <button class="primary" id="fcheck">Check</button>
+    <div class="note" id="ffb"></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="quiz">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · Essential Concepts in Digital Electronics · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let A=0,B=0;
+const MINT='#33D6B5',AMB='#FFC45C',OFF='#6E6AA8',WH='#ffffff';
+function svg(){
+  const S=A^B, C=A&B, wa=A?MINT:OFF, wb=B?MINT:OFF;
+  return `<svg viewBox="0 0 560 300">
+  <text x="18" y="74" fill="${WH}" font-size="22">A=${A}</text><text x="18" y="134" fill="${WH}" font-size="22">B=${B}</text>
+  <line x1="80" y1="68" x2="300" y2="68" stroke="${wa}" stroke-width="5"/>
+  <polyline points="150,68 150,198 300,198" fill="none" stroke="${wa}" stroke-width="5"/>
+  <line x1="80" y1="128" x2="300" y2="128" stroke="${wb}" stroke-width="5"/>
+  <polyline points="190,128 190,248 300,248" fill="none" stroke="${wb}" stroke-width="5"/>
+  <circle cx="150" cy="68" r="7" fill="${wa}"/><circle cx="190" cy="128" r="7" fill="${wb}"/>
+  <path d="M296,48 Q326,98 296,148" fill="none" stroke="${WH}" stroke-width="4"/>
+  <path d="M306,48 Q336,98 306,148 Q380,148 420,98 Q380,48 306,48 Z" fill="#2D2A5A" stroke="${WH}" stroke-width="4"/>
+  <text x="362" y="104" fill="${MINT}" font-size="16" text-anchor="middle">XOR</text>
+  <path d="M306,178 L360,178 A45,45 0 0 1 360,268 L306,268 Z" fill="#2D2A5A" stroke="${WH}" stroke-width="4"/>
+  <text x="352" y="229" fill="${AMB}" font-size="16" text-anchor="middle">AND</text>
+  <line x1="420" y1="98" x2="480" y2="98" stroke="${S?MINT:OFF}" stroke-width="5"/>
+  <line x1="405" y1="223" x2="480" y2="223" stroke="${C?AMB:OFF}" stroke-width="5"/>
+  <text x="488" y="106" fill="${MINT}" font-size="24" font-weight="700">S=${S}</text>
+  <text x="488" y="231" fill="${AMB}" font-size="24" font-weight="700">C=${C}</text></svg>`;
+}
+const ROWS=[[0,0],[0,1],[1,0],[1,1]];
+function draw(){
+  $('tA').className='toggle'+(A?' on':''); $('tA').innerHTML=A+'<small>A</small>';
+  $('tB').className='toggle'+(B?' on':''); $('tB').innerHTML=B+'<small>B</small>';
+  $('circ').innerHTML=svg();
+  const t=$('tt'); while(t.rows.length>1) t.deleteRow(1);
+  ROWS.forEach(([a,b])=>{ const r=t.insertRow(); if(a===A&&b===B) r.className='cur';
+    [a,b,a^b,a&b].forEach(v=>{ const c=r.insertCell(); c.textContent=v; c.className=v?'one':'zero'; }); });
+  const S=A^B,C=A&B;
+  $('sumtxt').textContent=`${A} + ${B} = ${C}${S} in binary = ${A+B} in decimal`;
+}
+$('tA').onclick=()=>{A^=1;draw();}; $('tB').onclick=()=>{B^=1;draw();};
+draw();
+
+let X=3,Y=1;
+function picks(id,get,set){ $(id).innerHTML=[0,1,2,3].map(n=>`<button data-n="${n}">${n} (${n.toString(2).padStart(2,'0')})</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(+b.dataset.n); adder();}); }
+picks('px',()=>X,v=>X=v); picks('py',()=>Y,v=>Y=v);
+function adder(){
+  ['px','py'].forEach((id,k)=>$(id).querySelectorAll('button').forEach(b=>b.className=(+b.dataset.n===(k?Y:X))?'sel':''));
+  const a1=X>>1,a0=X&1,b1=Y>>1,b0=Y&1, s0=a0^b0, c0=a0&b0, t=a1+b1+c0, s1=t&1, c1=t>>1;
+  $('add').innerHTML=`<div class="c">${c0?'1&nbsp;&nbsp;':'&nbsp;'}</div><div>&nbsp;&nbsp;${a1} ${a0}</div><div>+ ${b1} ${b0}</div><div style="border-top:3px solid #C9C6E8">${c1} ${s1} ${s0}</div>`;
+  $('addnote').innerHTML=`Right column: ${a0} + ${b0} gives sum ${s0}, carry ${c0}. A half adder can do this.<br>`+
+   (c0?`<span class="bad">Left column: ${a1} + ${b1} + carry 1. That is three inputs, so a half adder is not enough. We need a full adder.</span>`
+      :`Left column: ${a1} + ${b1}, and the carry in is 0 this time. Try 1 + 1 or 3 + 1 to see the problem.`)+
+   `<br>Answer: ${X} + ${Y} = ${X+Y} = ${(X+Y).toString(2).padStart(3,'0')} in binary.`;
+}
+adder();
+
+const ft=$('fill');
+ROWS.forEach(([a,b],i)=>{ const r=ft.insertRow(); r.insertCell().textContent=a; r.insertCell().textContent=b;
+  r.insertCell().innerHTML=`<input id="fs${i}" maxlength="1" autocomplete="off">`; r.insertCell().innerHTML=`<input id="fc${i}" maxlength="1" autocomplete="off">`; });
+$('fcheck').onclick=()=>{ let bad=[]; ROWS.forEach(([a,b],i)=>{ const s=$('fs'+i).value.trim(), c=$('fc'+i).value.trim();
+  const okS=s===String(a^b), okC=c===String(a&b);
+  $('fs'+i).style.borderColor=okS?'#33D6B5':'#FF9C8A'; $('fc'+i).style.borderColor=okC?'#33D6B5':'#FF9C8A';
+  if(!okS||!okC) bad.push(`${a}${b}`); });
+  $('ffb').innerHTML=bad.length?`<span class="no">Not yet: check the rows ${bad.join(', ')}. S is 1 when A and B differ; C is 1 only when both are 1.</span>`:'<span class="ok">All correct ✓ S column 0 1 1 0, C column 0 0 0 1.</span>'; };
+
+const Q=[
+ ["A = 1, B = 0. What is S?","1","S = A XOR B: the inputs differ, so S = 1."],
+ ["A = 1, B = 1. What is C?","1","C = AB: both are 1, so C = 1 (and S = 0)."],
+ ["Which gate gives the sum? (one word)","xor","The sum column 0 1 1 0 is the XOR truth table."],
+ ["Which gate gives the carry? (one word)","and","The carry column 0 0 0 1 is the AND truth table."],
+ ["What is the largest decimal number a half adder can output (C S read as binary)?","2","1 + 1 = 10 in binary, which is 2."],
+ ["How many inputs does a full adder have?","3","A, B and the carry in from the previous column."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><input class="mono" id="q${i}" autocomplete="off"><span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ let v=$('q'+i).value.trim().toLowerCase().replace(/\s+/g,'').replace(/gate$/,'');
+  if(i===2&&v==='exor') v='xor';
+  const ok=v===q[1]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. Hint: '+q[2]; }); $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
