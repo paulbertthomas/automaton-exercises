@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF system blocks and applications</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .presets button { font-size:14px; padding:7px 12px; }
+  input[type=range] { width:100%; accent-color:var(--amber); }
+  canvas { width:100%; height:auto; display:block; background:var(--ind); border-radius:12px; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px){ .big { grid-template-columns:1fr; } }
+  .stat { background:var(--ind); border-radius:12px; padding:12px; }
+  .stat .k { color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .stat .v { font-size:26px; font-weight:800; margin-top:4px; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .calc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .calc input { font:inherit; font-size:16px; width:120px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .calc select { font:inherit; font-size:16px; padding:8px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .fb { margin-left:6px; }
+  .pool { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .line { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; min-height:48px; padding:8px; border:2px dashed var(--dim); border-radius:12px; }
+  .chip { padding:8px 12px; border-radius:10px; background:var(--mint); color:var(--ind); font-weight:700; }
+  .slot { min-width:150px; text-align:center; }
+  .arrow { color:var(--soft); font-weight:800; align-self:center; }
+  .app { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .app span.t { flex:1 1 320px; color:var(--white); }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.2 · Wireless Technology · Module 1</div>
+  <h1>RF system blocks and applications</h1>
+  <p class="lead">Do this after the 1.2 video. Build the transmitter and receiver chains, time a radar echo, sort everyday gadgets into the three applications, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Build the chains</h2>
+  <p class="lead">Tap the blocks in the order the signal passes through them.</p>
+  <div class="panel">
+    <div class="k" style="color:var(--mint);font-weight:700">TRANSMITTER</div>
+    <div class="line" id="txline"></div>
+    <div class="pool" id="txpool"></div>
+    <div class="note" id="txfb"></div>
+    <button id="txreset">Start again</button>
+  </div>
+  <div class="panel">
+    <div class="k" style="color:var(--mint);font-weight:700">RECEIVER</div>
+    <div class="line" id="rxline"></div>
+    <div class="pool" id="rxpool"></div>
+    <div class="note" id="rxfb"></div>
+    <button id="rxreset">Start again</button>
+  </div>
+
+  <h2>2. Radar: time the echo</h2>
+  <p class="lead">Move the plane. The pulse goes out at the speed of light and the echo comes back. Distance d = c × t ÷ 2, because t covers the trip there and back.</p>
+  <div class="panel">
+    <input type="range" id="dist" min="0.3" max="150" step="0.1" value="30">
+    <canvas id="rc" width="900" height="220" aria-label="A radar pulse going to a plane and its echo coming back"></canvas>
+    <div class="big">
+      <div class="stat"><div class="k">Distance d</div><div class="v" id="dv"></div></div>
+      <div class="stat"><div class="k">Echo time t = 2d ÷ c</div><div class="v" id="tv" style="color:var(--amber)"></div></div>
+      <div class="stat"><div class="k">Pulse speed c</div><div class="v">3 × 10⁸ m/s</div></div>
+    </div>
+  </div>
+  <div id="calcs"></div>
+
+  <h2>3. Which application?</h2>
+  <p class="lead">Pick communication, radar or IoT for each one.</p>
+  <div class="panel" id="apps"></div>
+  <div class="note" id="ascore"></div>
+
+  <h2>4. Self-check</h2>
+  <div class="panel"><div id="quiz"></div><button class="primary" id="qcheck">Check my answers</button>
+    <div class="note" id="qscore"></div></div>
+
+  <footer>THE AUTOMATON · Wireless Technology · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), C=3e8;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function chain(name,order,done){
+  let got=[];
+  function draw(){
+    $(name+'pool').innerHTML=shuffle(order.filter(o=>!got.includes(o))).map(o=>`<button data-n="${o}">${o}</button>`).join('');
+    [...$(name+'pool').children].forEach(b=>b.onclick=()=>{ const n=b.dataset.n, want=order[got.length];
+      if(n===want){ got.push(n); $(name+'fb').className='note ok'; $(name+'fb').textContent=got.length===order.length?done:'Yes, '+n+' comes next.'; }
+      else { $(name+'fb').className='note no'; $(name+'fb').textContent='Not yet. Think about what the signal needs before '+n+'.'; }
+      draw(); });
+    $(name+'line').innerHTML=got.map((n,i)=>(i?'<span class="arrow">→</span>':'')+`<span class="chip">${n}</span>`).join('');
+  }
+  $(name+'reset').onclick=()=>{ got=[]; $(name+'fb').textContent=''; draw(); }; draw();
+}
+chain('tx',["Information","Modulator","Power amplifier","Antenna"],'Correct ✓ The oscillator feeds the carrier into the modulator; the power amplifier makes it strong; the antenna sends it out.');
+chain('rx',["Antenna","Filter","LNA","Demodulator","Speaker / data"],'Correct ✓ Pick up, keep only our frequency, make it bigger with low noise, then take the information back out.');
+
+function fmtL(m){ if(m>=1000) return String(+(m/1000).toPrecision(3))+' km'; return String(+m.toPrecision(3))+' m'; }
+function fmtT(s){ if(s>=1e-3) return String(+(s*1e3).toPrecision(3))+' ms'; return String(+(s*1e6).toPrecision(3))+' µs'; }
+let t0=performance.now();
+function rupd(){ const d=(+$('dist').value)*1000; $('dv').textContent=fmtL(d); $('tv').textContent=fmtT(2*d/C); t0=performance.now(); }
+function rdraw(){ const cv=$('rc'),x=cv.getContext('2d'),W=cv.width,H=cv.height; x.clearRect(0,0,W,H);
+  const d=+$('dist').value, px=120+(W-220)*d/150, py=70;
+  x.strokeStyle='#33D6B5'; x.lineWidth=5; x.beginPath(); x.arc(80,170,40,Math.PI*1.1,Math.PI*1.9); x.stroke();
+  x.beginPath(); x.moveTo(80,170); x.lineTo(70,210); x.stroke(); x.fillStyle='#C9C6E8'; x.font='600 16px Inter,sans-serif'; x.fillText('radar',55,215);
+  x.fillStyle='#fff'; x.fillRect(px-30,py-6,60,12); x.beginPath(); x.moveTo(px-4,py); x.lineTo(px-20,py+28); x.lineTo(px+6,py); x.lineTo(px-20,py-28); x.fill();
+  const T=2200, p=((performance.now()-t0)%T)/T, sx=110,sy=150;
+  const go=p<0.5, q=go?p*2:(1-(p-0.5)*2), cx=sx+(px-40-sx)*q, cy=sy+(py-sy)*q;
+  x.fillStyle=go?'#FFC45C':'#FF9C8A'; x.beginPath(); x.arc(cx,cy,9,0,7); x.fill();
+  x.fillStyle=go?'#FFC45C':'#FF9C8A'; x.fillText(go?'pulse':'echo',cx+14,cy+5);
+  requestAnimationFrame(rdraw); }
+$('dist').oninput=rupd; rupd(); rdraw();
+
+const CALC=[["Echo after t = 2 µs. How far is the plane?",300],["Echo after t = 10 µs. How far?",1500],["Echo after t = 0.5 ms. How far?",75000],["A plane is 15 km away. How long until the echo comes back? (answer in µs)",100,"us"]];
+$('calcs').innerHTML=CALC.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="calc"><input id="c${i}" inputmode="decimal" placeholder="answer">${q[2]?'<select id="u'+i+'"><option value="1">µs</option><option value="1000">ms</option></select>':'<select id="u'+i+'"><option value="1">m</option><option value="1000">km</option></select>'}<button data-i="${i}">Check</button><span class="fb" id="cf${i}"></span></div></div>`).join('');
+[...$('calcs').querySelectorAll('button')].forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, v=parseFloat($('c'+i).value)*parseFloat($('u'+i).value), want=CALC[i][1];
+  const ok=isFinite(v)&&Math.abs(v-want)/want<0.03; $('cf'+i).className='fb '+(ok?'ok':'no');
+  $('cf'+i).textContent=ok?'Correct ✓ '+(CALC[i][2]?want+' µs':fmtL(want)):(CALC[i][2]?'Not yet. Use t = 2d ÷ c, with d in metres.':'Not yet. Use d = 3 × 10⁸ × t ÷ 2, with t in seconds.'); });
+
+const APPS=[["Listening to an FM station in the car",0],["A speed gun catching a fast car",1],["A soil-moisture sensor sending one reading every hour",2],["A WhatsApp video call over Wi-Fi",0],["An airport tracking planes in the sky",1],["A GPS tracker on a school bus",2]];
+const AN=["Communication","Radar","IoT"]; let aok=new Set();
+$('apps').innerHTML=APPS.map((a,i)=>`<div class="app"><span class="t">${i+1}. ${a[0]}</span>${AN.map((n,j)=>`<button data-i="${i}" data-j="${j}">${n}</button>`).join('')}<span class="fb" id="af${i}"></span></div>`).join('');
+[...$('apps').querySelectorAll('button')].forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, j=+b.dataset.j, ok=APPS[i][1]===j;
+  $('af'+i).className='fb '+(ok?'ok':'no'); $('af'+i).textContent=ok?'Correct ✓':'Not yet.'; if(ok) aok.add(i); else aok.delete(i);
+  $('ascore').className='note'; $('ascore').textContent=`${aok.size} of ${APPS.length} correct.`; });
+
+const Q=[
+ ["Which block makes the high-frequency carrier?",["Oscillator","Filter","Demodulator","Speaker"],0,"The oscillator makes the carrier."],
+ ["What does the modulator do?",["Removes noise","Puts the information onto the carrier","Picks up the radio wave","Makes the signal weaker"],1,"It loads the information onto the carrier."],
+ ["The power amplifier is placed just before the…",["Microphone","Antenna","Filter","Oscillator"],1,"PA makes the signal strong right before the antenna sends it out."],
+ ["In the receiver, the filter…",["Lets through only the frequency we want","Makes the carrier","Adds information","Sends the wave out"],0,"The antenna picks up many signals; the filter keeps only ours."],
+ ["LNA stands for…",["Long Network Antenna","Low Noise Amplifier","Linear Number Adder","Low Number Attenuator"],1,"Low Noise Amplifier: it makes the weak signal bigger without adding much noise."],
+ ["Which block takes the information back off the carrier?",["Modulator","Oscillator","Demodulator","Power amplifier"],2,"The demodulator."],
+ ["In a radar, why do we divide c × t by 2?",["Because light slows down","Because t is the time to go and come back","Because the plane is moving","Because there are two antennas"],1,"t covers the trip there and back, so half of c × t is the distance."],
+ ["Which is typical of an IoT tracker?",["Very high power, nonstop video","Low power, a little data now and then","No antenna","Only works in a lab"],1,"IoT devices send small amounts of data on low power."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const v=(document.querySelector(`input[name=q${i}]:checked`)||{}).value; const ok=v!==undefined&&+v===q[2]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. '+q[3]; }); $('qscore').className='note'; $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
