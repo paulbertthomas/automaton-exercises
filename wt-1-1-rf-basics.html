@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF basics: frequency, wavelength and antenna size</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .presets button { font-size:14px; padding:7px 12px; }
+  input[type=range] { width:100%; accent-color:var(--amber); }
+  canvas { width:100%; height:auto; display:block; background:var(--ind); border-radius:12px; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px){ .big { grid-template-columns:1fr; } }
+  .stat { background:var(--ind); border-radius:12px; padding:12px; }
+  .stat .k { color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .stat .v { font-size:26px; font-weight:800; margin-top:4px; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .calc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .calc input { font:inherit; font-size:16px; width:120px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .calc select { font:inherit; font-size:16px; padding:8px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .fb { margin-left:6px; }
+  .pool { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .line { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; min-height:48px; padding:8px; border:2px dashed var(--dim); border-radius:12px; }
+  .chip { padding:8px 12px; border-radius:10px; background:var(--mint); color:var(--ind); font-weight:700; }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.1 · Wireless Technology · Module 1</div>
+  <h1>RF basics: frequency, wavelength and antenna size</h1>
+  <p class="lead">Do this after the 1.1 video. Play with the wave, work out four wavelengths yourself, put everyday radios in order on the spectrum, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Play with c = f × λ</h2>
+  <p class="lead">Move the slider or tap a radio you use. Watch the wave squeeze as the frequency goes up, and see how long a quarter-wave antenna would be.</p>
+  <div class="panel">
+    <div class="presets" id="presets"></div>
+    <input type="range" id="f" min="5" max="11" step="0.001" value="8">
+    <canvas id="cv" width="900" height="220" aria-label="A wave whose wavelength changes with frequency"></canvas>
+    <div class="big">
+      <div class="stat"><div class="k">Frequency f</div><div class="v" id="fv"></div></div>
+      <div class="stat"><div class="k">Wavelength λ = c ÷ f</div><div class="v" id="lv" style="color:var(--mint)"></div></div>
+      <div class="stat"><div class="k">Quarter-wave antenna λ/4</div><div class="v" id="av" style="color:var(--amber)"></div></div>
+    </div>
+    <div class="note" id="band" style="color:var(--soft)"></div>
+  </div>
+
+  <h2>2. Your turn: work it out</h2>
+  <p class="lead">Use c = 3 × 10⁸ m/s. Type your answer and pick the unit. Answers within about 3 % count.</p>
+  <div class="panel" id="calcs"></div>
+
+  <h2>3. Lowest to highest</h2>
+  <p class="lead">Tap the radios in order of frequency, lowest first.</p>
+  <div class="panel">
+    <div class="pool" id="pool"></div>
+    <div class="line" id="line"></div>
+    <button id="oreset">Start again</button>
+    <div class="note" id="ofb"></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="panel">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · Wireless Technology · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const C=3e8;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function fmtF(f){ if(f>=1e9) return (f/1e9).toPrecision(3).replace(/\.?0+$/,'')+' GHz'; if(f>=1e6) return (f/1e6).toPrecision(3).replace(/\.?0+$/,'')+' MHz'; return (f/1e3).toPrecision(3).replace(/\.?0+$/,'')+' kHz'; }
+function fmtL(m){ if(m>=1000) return (m/1000).toPrecision(3).replace(/\.?0+$/,'')+' km'; if(m>=1) return m.toPrecision(3).replace(/\.?0+$/,'')+' m'; if(m>=0.01) return (m*100).toPrecision(3).replace(/\.?0+$/,'')+' cm'; return (m*1000).toPrecision(3).replace(/\.?0+$/,'')+' mm'; }
+const PRE=[["AM radio",1e6],["FM radio",1e8],["Mobile 900 MHz",9e8],["GPS",1.575e9],["Wi-Fi 2.4 GHz",2.4e9],["5G 3.5 GHz",3.5e9],["Wi-Fi 5 GHz",5e9]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+[...$('presets').children].forEach(b=>b.onclick=()=>{ $('f').value=Math.log10(PRE[b.dataset.i][1]); upd(); });
+function bandName(f){ if(f<3e6) return "MF (300 kHz – 3 MHz)"; if(f<3e7) return "HF (3 – 30 MHz)"; if(f<3e8) return "VHF (30 – 300 MHz)"; if(f<3e9) return "UHF (300 MHz – 3 GHz)"; if(f<3e10) return "SHF (3 – 30 GHz)"; return "EHF (30 – 300 GHz)"; }
+let ph=0;
+function upd(){ const f=Math.pow(10,+$('f').value), l=C/f; $('fv').textContent=fmtF(f); $('lv').textContent=fmtL(l); $('av').textContent=fmtL(l/4); $('band').textContent='This frequency is in the '+bandName(f)+' band.'; }
+function draw(){ const cv=$('cv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,f=Math.pow(10,+$('f').value);
+  const lam=Math.max(14,Math.min(700,420*Math.pow(10,-(+$('f').value-8)*0.45)));
+  x.clearRect(0,0,W,H); x.strokeStyle='#3C386E'; x.lineWidth=1; x.beginPath(); x.moveTo(0,H/2); x.lineTo(W,H/2); x.stroke();
+  x.strokeStyle='#33D6B5'; x.lineWidth=4; x.beginPath();
+  for(let i=0;i<=W;i+=2){ const y=H/2-70*Math.sin(2*Math.PI*i/lam-ph); i?x.lineTo(i,y):x.moveTo(i,y); } x.stroke();
+  // lambda bracket
+  const x0=60; x.strokeStyle='#fff'; x.lineWidth=2; x.beginPath(); x.moveTo(x0,24); x.lineTo(x0+lam,24); x.stroke();
+  x.beginPath(); x.moveTo(x0,16); x.lineTo(x0,32); x.moveTo(x0+lam,16); x.lineTo(x0+lam,32); x.stroke();
+  x.fillStyle='#fff'; x.font='600 18px system-ui'; x.fillText('λ',x0+lam/2-5,16);
+  ph+=0.06; requestAnimationFrame(draw); }
+$('f').oninput=upd; upd(); draw();
+
+const CALC=[["What is the wavelength at 900 MHz (a mobile band)?",C/9e8],["What is the wavelength of Wi-Fi at 5 GHz?",C/5e9],["What is the wavelength of an AM station at 1 MHz?",C/1e6],["An FM station broadcasts at 104.8 MHz. How long is a quarter-wave antenna for it?",C/104.8e6/4]];
+$('calcs').innerHTML=CALC.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="calc"><input id="c${i}" inputmode="decimal" placeholder="answer"><select id="u${i}"><option value="1">m</option><option value="0.01">cm</option><option value="0.001">mm</option><option value="1000">km</option></select><button data-i="${i}">Check</button><span class="fb" id="cf${i}"></span></div></div>`).join('');
+[...$('calcs').querySelectorAll('button')].forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, v=parseFloat($('c'+i).value)*parseFloat($('u'+i).value), want=CALC[i][1];
+  const ok=isFinite(v)&&Math.abs(v-want)/want<0.03; $('cf'+i).className='fb '+(ok?'ok':'no');
+  $('cf'+i).textContent=ok?'Correct ✓ '+fmtL(want):'Not yet. Try λ = 3 × 10⁸ ÷ f, with f in hertz'+(i===3?', then divide by 4.':'.'); });
+
+const ORD=[["AM radio",1e6],["FM radio",1e8],["Mobile (900 MHz)",9e8],["GPS",1.575e9],["Bluetooth",2.45e9],["5G (3.5 GHz)",3.5e9]];
+let got=[];
+function drawO(){ $('pool').innerHTML=shuffle(ORD.filter(o=>!got.includes(o[0]))).map(o=>`<button data-n="${o[0]}">${o[0]}</button>`).join('');
+  [...$('pool').children].forEach(b=>b.onclick=()=>{ const n=b.dataset.n, want=ORD[got.length][0];
+    if(n===want){ got.push(n); $('ofb').className='note ok'; $('ofb').textContent=got.length===ORD.length?'Correct ✓ From about 1 MHz for AM up to 3.5 GHz for 5G. Higher frequency, shorter wave.':'Yes, '+n+' comes next.'; }
+    else { $('ofb').className='note no'; $('ofb').textContent='Not yet. '+n+' is higher than something still left.'; }
+    drawO(); });
+  $('line').innerHTML=got.map(n=>`<span class="chip">${n}</span>`).join(''); }
+$('oreset').onclick=()=>{ got=[]; $('ofb').textContent=''; drawO(); }; drawO();
+
+const Q=[
+ ["RF usually means electromagnetic waves from about…",["3 Hz to 300 Hz","3 kHz to 300 GHz","300 GHz to 3000 THz","Only 88 to 108 MHz"],1,"The radio frequency range is about 3 kHz to 300 GHz."],
+ ["The three main parts of an RF system are…",["Battery, wire and bulb","Transmitter, channel and receiver","Microphone, speaker and cable","Antenna, router and modem"],1,"Transmitter, channel (the air) and receiver."],
+ ["In an electromagnetic wave, the electric and magnetic fields are…",["Parallel to each other","At right angles to each other and to the direction of travel","Always zero","Only present in metal"],1,"E and B are perpendicular to each other and to the direction the wave moves."],
+ ["Radio waves need a medium to travel.",["True","False"],1,"False. Like light, they travel even through empty space."],
+ ["If the frequency doubles, the wavelength…",["Doubles","Stays the same","Halves","Becomes zero"],2,"c is fixed, so λ = c ÷ f halves."],
+ ["One hertz means…",["One metre per second","One cycle per second","One volt per metre","One watt"],1,"A hertz is one cycle per second."],
+ ["Why can a phone hide its antennas inside the case?",["Phones use very low frequencies","At GHz frequencies the wavelength, and so the antenna, is only a few centimetres","Phones don't need antennas","The glass amplifies the signal"],1,"At about 2 GHz, λ/4 is only a few centimetres."],
+ ["Which property is NOT one of the three used to describe an RF signal in this lecture?",["Amplitude","Frequency","Phase","Resistance"],3,"Amplitude, frequency and phase describe a signal. Resistance belongs to a component."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const v=(document.querySelector(`input[name=q${i}]:checked`)||{}).value; const ok=v!==undefined&&+v===q[2]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. '+q[3]; }); $('qscore').className='note'; $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
