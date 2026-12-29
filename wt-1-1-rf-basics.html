@@ -86,8 +86,8 @@
 const $=id=>document.getElementById(id);
 const C=3e8;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function fmtF(f){ if(f>=1e9) return (f/1e9).toPrecision(3).replace(/\.?0+$/,'')+' GHz'; if(f>=1e6) return (f/1e6).toPrecision(3).replace(/\.?0+$/,'')+' MHz'; return (f/1e3).toPrecision(3).replace(/\.?0+$/,'')+' kHz'; }
-function fmtL(m){ if(m>=1000) return (m/1000).toPrecision(3).replace(/\.?0+$/,'')+' km'; if(m>=1) return m.toPrecision(3).replace(/\.?0+$/,'')+' m'; if(m>=0.01) return (m*100).toPrecision(3).replace(/\.?0+$/,'')+' cm'; return (m*1000).toPrecision(3).replace(/\.?0+$/,'')+' mm'; }
+function fmtF(f){ if(f>=1e9) return String(+(f/1e9).toPrecision(3))+' GHz'; if(f>=1e6) return String(+(f/1e6).toPrecision(3))+' MHz'; return String(+(f/1e3).toPrecision(3))+' kHz'; }
+function fmtL(m){ if(m>=1000) return String(+(m/1000).toPrecision(3))+' km'; if(m>=1) return String(+m.toPrecision(3))+' m'; if(m>=0.01) return String(+(m*100).toPrecision(3))+' cm'; return String(+(m*1000).toPrecision(3))+' mm'; }
 const PRE=[["AM radio",1e6],["FM radio",1e8],["Mobile 900 MHz",9e8],["GPS",1.575e9],["Wi-Fi 2.4 GHz",2.4e9],["5G 3.5 GHz",3.5e9],["Wi-Fi 5 GHz",5e9]];
 $('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 [...$('presets').children].forEach(b=>b.onclick=()=>{ $('f').value=Math.log10(PRE[b.dataset.i][1]); upd(); });
