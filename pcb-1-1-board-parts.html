@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB fundamentals: spot the parts</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --cop:#D98C4A; --board:#16603E; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .play { display:grid; grid-template-columns:minmax(300px,1.4fr) 1fr; gap:18px; align-items:start; }
+  @media (max-width:760px){ .play { grid-template-columns:1fr; } }
+  svg { width:100%; height:auto; display:block; }
+  .part { cursor:pointer; }
+  .part .hit { fill:transparent; stroke:transparent; stroke-width:4; }
+  .part:hover .hit { stroke:rgba(255,255,255,.35); }
+  .part.sel .hit { stroke:var(--amber); }
+  .part.done .hit { stroke:var(--mint); }
+  .lbl { color:var(--soft); font-size:14px; margin:6px 0; }
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .stack { display:flex; flex-direction:column-reverse; gap:6px; margin:10px 0; }
+  .layer { padding:12px 14px; border-radius:10px; font-weight:600; color:#15123D; }
+  .slot { padding:12px 14px; border-radius:10px; border:2px dashed var(--dim); color:#8C89C8; }
+  .pool { display:flex; flex-wrap:wrap; gap:8px; }
+  table.m { border-collapse:separate; border-spacing:0 6px; width:100%; }
+  table.m td { padding:6px 8px; vertical-align:middle; }
+  .letter { display:inline-grid; place-items:center; width:46px; height:46px; border-radius:12px; background:var(--mint); color:var(--ind); font-weight:800; font-size:20px; }
+  select { font:inherit; font-size:16px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; max-width:100%; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .fb { margin-left:6px; }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.1 · PCB Design and 3D Printing · Module 1</div>
+  <h1>PCB fundamentals: spot the parts</h1>
+  <p class="lead">Do this after the 1.1 video. Name every part on a real-looking board, stack the four layers of a PCB in order, match each letter to its job, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Spot the parts</h2>
+  <p class="lead">Tap a part on the board, then pick what it is. The silkscreen labels are hidden: work it out from the shape.</p>
+  <div class="panel play">
+    <svg viewBox="0 0 640 420" id="board" aria-label="A small PCB with eight parts">
+      <rect x="10" y="10" width="620" height="400" rx="22" fill="#16603E"/>
+      <g stroke="#2FA068" stroke-width="7" fill="none" stroke-linejoin="round">
+        <path d="M120 90 H250 L280 120 H330"/><path d="M120 200 H230"/><path d="M450 120 H560 V300 H470"/>
+        <path d="M150 320 H300 L330 290 H360"/><path d="M500 360 H560"/>
+      </g>
+      <circle cx="60" cy="60" r="9" fill="#E8C070"/><circle cx="580" cy="60" r="9" fill="#E8C070"/><circle cx="60" cy="360" r="9" fill="#E8C070"/><circle cx="580" cy="380" r="9" fill="#E8C070"/>
+      <!-- R -->
+      <g class="part" data-k="R"><line x1="60" y1="90" x2="180" y2="90" stroke="#C8C8D0" stroke-width="3"/><rect x="88" y="78" width="64" height="24" rx="10" fill="#D6BE96"/><rect x="98" y="78" width="6" height="24" fill="#8B4513"/><rect x="110" y="78" width="6" height="24" fill="#000"/><rect x="122" y="78" width="6" height="24" fill="#E00"/><rect x="138" y="78" width="6" height="24" fill="#D4AF37"/><rect class="hit" x="54" y="66" width="132" height="48" rx="10"/></g>
+      <!-- C electrolytic -->
+      <g class="part" data-k="C"><rect x="96" y="160" width="36" height="66" rx="8" fill="#1E3C8C"/><rect x="120" y="166" width="8" height="54" fill="#CFCFE0"/><ellipse cx="114" cy="160" rx="18" ry="6" fill="#AAB0BE"/><rect class="hit" x="84" y="146" width="62" height="92" rx="10"/></g>
+      <!-- L -->
+      <g class="part" data-k="L"><line x1="200" y1="200" x2="320" y2="200" stroke="#C8C8D0" stroke-width="3"/><rect x="222" y="194" width="76" height="12" rx="5" fill="#3C3C46"/><g fill="none" stroke="#D98C4A" stroke-width="3"><ellipse cx="230" cy="200" rx="5" ry="15"/><ellipse cx="242" cy="200" rx="5" ry="15"/><ellipse cx="254" cy="200" rx="5" ry="15"/><ellipse cx="266" cy="200" rx="5" ry="15"/><ellipse cx="278" cy="200" rx="5" ry="15"/><ellipse cx="290" cy="200" rx="5" ry="15"/></g><rect class="hit" x="196" y="176" width="128" height="48" rx="10"/></g>
+      <!-- U IC -->
+      <g class="part" data-k="U"><g fill="#C8C8D2"><rect x="334" y="112" width="14" height="8"/><rect x="334" y="140" width="14" height="8"/><rect x="334" y="168" width="14" height="8"/><rect x="334" y="196" width="14" height="8"/><rect x="432" y="112" width="14" height="8"/><rect x="432" y="140" width="14" height="8"/><rect x="432" y="168" width="14" height="8"/><rect x="432" y="196" width="14" height="8"/></g><rect x="346" y="100" width="88" height="116" rx="6" fill="#1E1E24"/><path d="M380 100 A10 10 0 0 0 400 100 Z" fill="#46464F"/><circle cx="358" cy="114" r="4" fill="#5A5A64"/><text x="390" y="166" fill="#A0A0AA" font-size="15" text-anchor="middle" font-family="monospace">NE555</text><rect class="hit" x="326" y="92" width="128" height="132" rx="10"/></g>
+      <!-- D LED -->
+      <g class="part" data-k="D"><line x1="112" y1="330" x2="112" y2="370" stroke="#C8C8D0" stroke-width="3"/><line x1="128" y1="330" x2="128" y2="364" stroke="#C8C8D0" stroke-width="3"/><rect x="100" y="322" width="40" height="8" rx="3" fill="#E04F44"/><path d="M104 324 V300 A16 16 0 0 1 136 300 V324 Z" fill="#E04F44"/><rect class="hit" x="88" y="276" width="64" height="100" rx="10"/></g>
+      <!-- Q transistor -->
+      <g class="part" data-k="Q"><g stroke="#C8C8D0" stroke-width="3"><line x1="378" y1="300" x2="378" y2="340"/><line x1="390" y1="300" x2="390" y2="340"/><line x1="402" y1="300" x2="402" y2="340"/></g><path d="M368 302 V282 A22 22 0 0 1 412 282 V302 Z" fill="#1E1E24"/><rect class="hit" x="356" y="254" width="68" height="94" rx="10"/></g>
+      <!-- J header -->
+      <g class="part" data-k="J"><rect x="480" y="350" width="80" height="18" fill="#1A1A1E"/><g fill="#E1BE5A"><rect x="489" y="330" width="4" height="50"/><rect x="509" y="330" width="4" height="50"/><rect x="529" y="330" width="4" height="50"/><rect x="549" y="330" width="4" height="50"/></g><rect class="hit" x="470" y="322" width="100" height="66" rx="10"/></g>
+      <!-- Y crystal -->
+      <g class="part" data-k="Y"><rect x="470" y="104" width="64" height="32" rx="16" fill="#C8CCD6"/><text x="502" y="125" fill="#50505A" font-size="11" text-anchor="middle" font-family="monospace">16.000</text><rect class="hit" x="460" y="94" width="84" height="52" rx="10"/></g>
+      <!-- via -->
+      <circle cx="560" cy="300" r="7" fill="#E8C070"/><circle cx="560" cy="300" r="3" fill="#111"/>
+    </svg>
+    <div>
+      <div class="lbl" id="sp">Tap a part on the board.</div>
+      <div class="choices" id="spc"></div>
+      <div class="note" id="spfb"></div>
+      <div class="lbl">Found: <b id="spn">0</b> of 8</div>
+    </div>
+  </div>
+
+  <h2>2. Build the sandwich</h2>
+  <p class="lead">Tap the layers in order, from the bottom of the board to the top.</p>
+  <div class="panel">
+    <div class="pool" id="pool"></div>
+    <div class="stack" id="stack"></div>
+    <button id="lreset">Start again</button>
+    <div class="note" id="lfb"></div>
+  </div>
+
+  <h2>3. A letter and a job</h2>
+  <p class="lead">Match each reference designator letter to what that part does.</p>
+  <div class="panel">
+    <table class="m" id="match"></table>
+    <button class="primary" id="mcheck">Check</button>
+    <div class="note" id="mfb"></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="panel">
+    <div id="quiz"></div>
+    <button class="primary" id="qcheck">Check answers</button>
+    <div class="note" id="qscore"></div>
+  </div>
+
+  <footer>THE AUTOMATON · PCB Design and 3D Printing · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const PARTS={R:"Resistor (R)",C:"Capacitor (C)",L:"Inductor (L)",D:"LED (D)",Q:"Transistor (Q)",U:"IC (U)",J:"Connector (J)",Y:"Crystal (Y)"};
+const WHY={R:"Colour bands on a small body: a resistor.",C:"A can with a stripe on one side: an electrolytic capacitor. The stripe marks the minus lead.",L:"Wire wound into a coil: an inductor.",D:"A dome that lights up: an LED, which is a diode.",Q:"A black half-round body with three legs (E, B, C): a transistor.",U:"A chip with legs on both sides and a notch at the top: an IC. Pin 1 is the first pin left of the notch.",J:"A row of pins for wires to plug in: a connector.",Y:"A silver oval can with a frequency printed on it: a crystal, the circuit's clock."};
+let sel=null; const found=new Set();
+document.querySelectorAll('.part').forEach(g=>g.onclick=()=>{ document.querySelectorAll('.part').forEach(x=>x.classList.remove('sel')); g.classList.add('sel'); sel=g.dataset.k;
+  $('sp').textContent=found.has(sel)?'Already found: '+PARTS[sel]+'. Pick another part.':'What is this part?'; $('spfb').textContent='';
+  $('spc').innerHTML=found.has(sel)?'':shuffle(Object.keys(PARTS)).map(k=>`<button data-k="${k}">${PARTS[k]}</button>`).join('');
+  [...$('spc').children].forEach(b=>b.onclick=()=>{ const ok=b.dataset.k===sel; $('spfb').className='note '+(ok?'ok':'no');
+    if(ok){ found.add(sel); g.classList.remove('sel'); g.classList.add('done'); $('spn').textContent=found.size; $('spc').innerHTML=''; $('spfb').textContent='Correct ✓ '+WHY[sel]+(found.size===8?' You found all eight!':''); }
+    else { $('spfb').textContent='Not that one. Look at its shape and legs again.'; b.disabled=true; } }); });
+
+const LAY=[["FR-4 core","#C4AA6E"],["Copper","#D98C4A"],["Solder mask","#3FA56E"],["Silkscreen","#F5F5F0"]];
+let built=[];
+function drawL(){ $('pool').innerHTML=shuffle(LAY.filter(l=>!built.includes(l[0]))).map(l=>`<button data-n="${l[0]}">${l[0]}</button>`).join('');
+  [...$('pool').children].forEach(b=>b.onclick=()=>{ const n=b.dataset.n, want=LAY[built.length][0];
+    if(n===want){ built.push(n); $('lfb').className='note ok'; $('lfb').textContent=built.length===4?'Correct ✓ FR-4 at the bottom, then copper, solder mask and silkscreen on top.':'Yes, '+n+' goes there. What comes next?'; }
+    else { $('lfb').className='note no'; $('lfb').textContent='Not yet. '+n+' is not the next layer up.'; }
+    drawL(); });
+  $('stack').innerHTML=LAY.map((l,i)=>i<built.length?`<div class="layer" style="background:${l[1]}">${i+1}. ${l[0]}</div>`:`<div class="slot">${i+1}. ?</div>`).join(''); }
+$('lreset').onclick=()=>{ built=[]; $('lfb').textContent=''; drawL(); }; drawL();
+
+const JOBS=[["R","Limits current"],["C","Stores charge and smooths the supply"],["L","Stores energy in a magnetic field"],["D","Lets current flow one way only"],["Q","Switches or amplifies"],["U","A whole circuit in one chip"],["J","Brings power and signals on and off the board"]];
+const opts=shuffle(JOBS.map(j=>j[1]));
+$('match').innerHTML=JOBS.map((j,i)=>`<tr><td><span class="letter">${j[0]}</span></td><td><select id="m${i}"><option value="">Choose a job</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select> <span class="fb" id="mf${i}"></span></td></tr>`).join('');
+$('mcheck').onclick=()=>{ let s=0; JOBS.forEach((j,i)=>{ const ok=$('m'+i).value===j[1]; s+=ok; $('mf'+i).className='fb '+(ok?'ok':'no'); $('mf'+i).textContent=ok?'✓':'✗'; }); $('mfb').className='note '+(s===JOBS.length?'ok':''); $('mfb').textContent=`You matched ${s} of ${JOBS.length}.`; };
+
+const Q=[
+ ["What is the core of a standard PCB made of?",["FR-4: glass fibre and epoxy","Copper sheet","Green plastic","Silicon wafer"],0,"The core is FR-4, a glass fibre and epoxy laminate."],
+ ["What does the solder mask do?",["Stops solder bridging between pads and protects the copper","Carries the current","Prints the part names","Joins the layers together"],0,"The green solder mask keeps solder where it belongs and protects copper from moisture."],
+ ["A plated hole that links a track on the top layer to one on the bottom layer is called a…",["Pad","Via","Trace","Silkscreen"],1,"That is a via."],
+ ["On a board you see the label U3. What kind of part is it?",["Resistor","Connector","Integrated circuit","Transistor"],2,"U is used for ICs."],
+ ["Which of these is an active component?",["Resistor","Capacitor","Inductor","Transistor"],3,"Transistors and ICs can control and amplify a signal, so they are active."],
+ ["On a diode, the painted band marks the…",["Anode","Cathode","Gate","Ground"],1,"The band is the cathode, the end the arrow in the symbol points to."],
+ ["Why must an electrolytic capacitor go in the right way round?",["It has a plus and a minus lead and can fail if reversed","It only works on AC","Its value changes when flipped","It doesn't matter"],0,"Electrolytic capacitors are polarised: the striped side is minus."],
+ ["Roughly how thick is the copper on a common PCB?",["About 35 micrometres","About 1.6 mm","About 1 cm","About 1 nanometre"],0,"Common 1 oz copper is about 35 µm, roughly half a hair. 1.6 mm is the whole board."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const v=(document.querySelector(`input[name=q${i}]:checked`)||{}).value; const ok=+v===q[2]&&v!==undefined; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. '+q[3]; }); $('qscore').className='note'; $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
