@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The RF spectrum and its bands</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .presets button { font-size:14px; padding:7px 12px; }
+  input[type=range] { width:100%; accent-color:var(--amber); }
+  canvas { width:100%; height:auto; display:block; background:var(--ind); border-radius:12px; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px){ .big { grid-template-columns:1fr; } }
+  .stat { background:var(--ind); border-radius:12px; padding:12px; }
+  .stat .k { color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .stat .v { font-size:26px; font-weight:800; margin-top:4px; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .calc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .calc input { font:inherit; font-size:16px; width:120px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .calc select { font:inherit; font-size:16px; padding:8px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .fb { margin-left:6px; }
+  .pool { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .line { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; min-height:48px; padding:8px; border:2px dashed var(--dim); border-radius:12px; }
+  .chip { padding:8px 12px; border-radius:10px; background:var(--mint); color:var(--ind); font-weight:700; }
+  .slot { min-width:150px; text-align:center; }
+  .arrow { color:var(--soft); font-weight:800; align-self:center; }
+  .app { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .app span.t { flex:1 1 320px; color:var(--white); }
+    .gad { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .gad span.t { flex:1 1 260px; }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.3 · Wireless Technology · Module 1</div>
+  <h1>The RF spectrum and its bands</h1>
+  <p class="lead">Do this after the 1.3 video. Convert the units, see where everyday gadgets sit on the spectrum, work out a wavelength, pick the right band for each job, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Kilo, mega, giga</h2>
+  <p class="lead">Write each frequency in hertz, as a power of ten. Example: 3 kHz = 3 × 10<sup>3</sup> Hz, so type 3 in the first box and 3 in the second.</p>
+  <div class="panel" id="units"></div>
+  <div class="note" id="uscore"></div>
+
+  <h2>2. Explore the spectrum</h2>
+  <p class="lead">Move the slider through the spectrum. The bar uses a log scale, so each step of the ruler is ten times the last.</p>
+  <div class="panel">
+    <canvas id="sc" width="940" height="260"></canvas>
+    <input type="range" id="fs" min="3.477" max="11.477" step="0.01" value="9.38">
+    <div class="big">
+      <div class="stat"><div class="k">Frequency</div><div class="v" id="fv"></div></div>
+      <div class="stat"><div class="k">Wavelength λ = c ÷ f</div><div class="v" id="lv"></div></div>
+      <div class="stat"><div class="k">What lives here</div><div class="v" id="wv" style="font-size:20px"></div></div>
+    </div>
+    <div class="presets" id="pre"></div>
+  </div>
+
+  <h2>3. Work out a wavelength</h2>
+  <p class="lead">Use λ = c ÷ f with c = 3 × 10<sup>8</sup> m/s. Give your answer in centimetres.</p>
+  <div class="panel">
+    <div class="calc">2.4 GHz Wi-Fi: λ = <input id="w1" inputmode="decimal"> cm <button id="w1b">Check</button><span class="fb" id="w1f"></span></div>
+    <div class="calc">5 GHz Wi-Fi: λ = <input id="w2" inputmode="decimal"> cm <button id="w2b">Check</button><span class="fb" id="w2f"></span></div>
+    <div class="calc">100 MHz FM radio: λ = <input id="w3" inputmode="decimal"> cm <button id="w3b">Check</button><span class="fb" id="w3f"></span></div>
+  </div>
+
+  <h2>4. Pick the band</h2>
+  <p class="lead">For each job, choose the band that fits best.</p>
+  <div class="panel" id="jobs"></div>
+  <div class="note" id="jscore"></div>
+
+  <h2>5. Self-check</h2>
+  <div class="panel"><div id="quiz"></div><button class="primary" id="qcheck">Check my answers</button>
+    <div class="note" id="qscore"></div></div>
+
+  <footer>THE AUTOMATON · Wireless Technology · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), C=3e8;
+// 1. units
+const UN=[["2.4 GHz",2.4,9],["100 MHz",100,6],["600 kHz",600,3],["28 GHz",28,9],["5 GHz",5,9]];
+$('units').innerHTML=UN.map((u,i)=>`<div class="calc"><b style="min-width:90px">${u[0]}</b> = <input id="ua${i}" inputmode="decimal" style="width:90px"> × 10^ <input id="ub${i}" inputmode="numeric" style="width:70px"> Hz <span class="fb" id="uf${i}"></span></div>`).join('')+'<button class="primary" id="ucheck">Check</button>';
+$('ucheck').onclick=()=>{ let s=0; UN.forEach((u,i)=>{ const a=parseFloat($('ua'+i).value), b=parseInt($('ub'+i).value); const ok=!isNaN(a)&&!isNaN(b)&&Math.abs(a*Math.pow(10,b)-u[1]*Math.pow(10,u[2]))<1e-6*u[1]*Math.pow(10,u[2]); s+=ok; $('uf'+i).className='fb '+(ok?'ok':'no'); $('uf'+i).textContent=ok?'Correct ✓':`Not yet. kilo = 10^3, mega = 10^6, giga = 10^9.`; }); $('uscore').textContent=`You got ${s} of ${UN.length}.`; };
+// 2. spectrum explorer
+const GAD=[[1e6,"AM radio"],[1e8,"FM radio"],[7e8,"Mobile low band"],[1.575e9,"GPS"],[2.4e9,"Wi-Fi, Bluetooth, microwave oven"],[3.5e9,"5G mid band"],[5e9,"Wi-Fi 5 GHz"],[1.2e10,"Satellite TV (Ku)"],[2.8e10,"5G mmWave"]];
+function fmtF(f){ if(f>=1e9) return +(f/1e9).toPrecision(3)+' GHz'; if(f>=1e6) return +(f/1e6).toPrecision(3)+' MHz'; return +(f/1e3).toPrecision(3)+' kHz'; }
+function fmtL(m){ if(m>=1000) return +(m/1000).toPrecision(3)+' km'; if(m>=1) return +m.toPrecision(3)+' m'; if(m>=0.01) return +(m*100).toPrecision(3)+' cm'; return +(m*1000).toPrecision(3)+' mm'; }
+function near(f){ let best=null,bd=1e9; GAD.forEach(g=>{ const d=Math.abs(Math.log10(g[0])-Math.log10(f)); if(d<bd){bd=d;best=g;} }); return bd<0.25?best[1]:'nothing common here'; }
+function sdraw(){ const cv=$('sc'),x=cv.getContext('2d'),W=cv.width,H=cv.height; x.clearRect(0,0,W,H);
+  const x0=40,x1=W-40,y=120; const g=x.createLinearGradient(x0,0,x1,0); g.addColorStop(0,'#A096E6'); g.addColorStop(1,'#FFC45C'); x.fillStyle=g; x.fillRect(x0,y,x1-x0,36);
+  const px=f=>x0+(Math.log10(f)-Math.log10(3e3))/8*(x1-x0);
+  x.fillStyle='#C9C6E8'; x.font='13px sans-serif'; x.textAlign='center';
+  ['3 kHz','30 kHz','300 kHz','3 MHz','30 MHz','300 MHz','3 GHz','30 GHz','300 GHz'].forEach((l,i)=>{ const xx=x0+i/8*(x1-x0); x.fillRect(xx-1,y+36,2,8); x.fillText(l,xx,y+62); });
+  GAD.forEach((gg,i)=>{ const xx=px(gg[0]); x.fillStyle='#fff'; x.beginPath(); x.arc(xx,y-10-(i%3)*18,4,0,7); x.fill(); });
+  const f=Math.pow(10,+$('fs').value), xx=px(f); x.strokeStyle='#33D6B5'; x.lineWidth=3; x.beginPath(); x.moveTo(xx,y-70); x.lineTo(xx,y+44); x.stroke();
+  // wave with this wavelength (log mapped)
+  const lam=C/f; const lp=20+ (Math.log10(lam)+3)/7*140; x.strokeStyle='#FFC45C'; x.beginPath(); for(let k=0;k<=W;k+=3){ const yy=225+16*Math.sin(2*Math.PI*k/lp); k?x.lineTo(k,yy):x.moveTo(k,yy);} x.stroke();
+  $('fv').textContent=fmtF(f); $('lv').textContent=fmtL(lam); $('wv').textContent=near(f); }
+$('fs').oninput=sdraw;
+$('pre').innerHTML=GAD.map((g,i)=>`<button data-i="${i}">${g[1].split(',')[0]}</button>`).join('');
+$('pre').onclick=e=>{ const i=e.target.dataset.i; if(i===undefined) return; $('fs').value=Math.log10(GAD[i][0]); sdraw(); };
+sdraw();
+// 3. wavelength
+[['w1',12.5],['w2',6],['w3',300]].forEach(([id,ans])=>{ $(id+'b').onclick=()=>{ const v=parseFloat($(id).value); const ok=!isNaN(v)&&Math.abs(v-ans)<=ans*0.04; $(id+'f').className='fb '+(ok?'ok':'no'); $(id+'f').textContent=ok?'Correct ✓':'Not yet. Divide 3 × 10^8 by the frequency in hertz, then multiply metres by 100.'; }; });
+// 4. jobs
+const JOB=[["Cover a village spread over many kilometres with one tower","low"],["Very fast 5G inside a packed cricket stadium","high"],["Everyday 5G across a busy city","mid"],["Reach deep inside a concrete basement","low"],["Download a film in seconds while standing near the antenna","high"]];
+const OPT=[["low","Low band (below 1 GHz)"],["mid","Mid band (1 to 6 GHz)"],["high","High band, mmWave (above 24 GHz)"]];
+$('jobs').innerHTML=JOB.map((j,i)=>`<div class="gad"><span class="t">${j[0]}</span><select id="j${i}"><option value="">choose…</option>${OPT.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select><span class="fb" id="jf${i}"></span></div>`).join('')+'<button class="primary" id="jcheck">Check</button>';
+$('jcheck').onclick=()=>{ let s=0; JOB.forEach((j,i)=>{ const ok=$('j'+i).value===j[1]; s+=ok; $('jf'+i).className='fb '+(ok?'ok':'no'); $('jf'+i).textContent=ok?'✓':'Not yet. Low goes far, high carries more data over a short range.'; }); $('jscore').textContent=`You got ${s} of ${JOB.length}.`; };
+// 5. quiz
+const Q=[
+ ["1 GHz is equal to…",["10^3 Hz","10^6 Hz","10^9 Hz","10^12 Hz"],2,"Giga means 10^9."],
+ ["The RF spectrum runs roughly from…",["3 Hz to 3 kHz","3 kHz to 300 GHz","300 GHz to 3 THz","1 MHz to 1 GHz only"],1,"About 3 kHz to 300 GHz."],
+ ["Which is true of low frequencies?",["Short range, lots of data","Long range, pass through walls, less data","Blocked by any leaf","Need no antenna"],1,"Low frequencies travel far and get through walls, but carry less data."],
+ ["What does ISM stand for?",["Internet, Satellite, Mobile","Industrial, Scientific and Medical","International Spectrum Map","Indian Signal Ministry"],1,"Industrial, Scientific and Medical."],
+ ["Why can a microwave oven disturb Wi-Fi?",["It uses the same 2.4 GHz band","It cuts the power","It blocks GPS","It turns off the router"],0,"Both use the 2.4 GHz ISM band."],
+ ["The wavelength of 2.4 GHz is about…",["12.5 m","12.5 cm","1.25 mm","125 km"],1,"3 × 10^8 ÷ 2.4 × 10^9 = 0.125 m."],
+ ["Compared with 2.4 GHz, a 5 GHz router gives…",["More range, less speed","More speed, less range","The same","No signal at all"],1,"Higher frequency: more speed, shorter range."],
+ ["Who regulates telecom in India?",["ITU","FCC","TRAI","ISRO"],2,"TRAI in India; ITU sets global rules; FCC is for the USA."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const v=(document.querySelector(`input[name=q${i}]:checked`)||{}).value; const ok=v!==undefined&&+v===q[2]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. '+q[3]; }); $('qscore').className='note'; $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
