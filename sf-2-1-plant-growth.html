@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How plants grow: stages and yield</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --leaf:#78C85A; --water:#5AAAFF; --lilac:#9693D2; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+  @media (max-width:640px){ .slots { grid-template-columns:repeat(2,1fr); } }
+  .slot { min-height:70px; border-radius:12px; border:2px dashed var(--dim); display:grid; place-items:center; text-align:center; padding:8px; color:#8C89C8; font-weight:600; }
+  .slot.f { border-style:solid; color:var(--ind); }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .sim { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px){ .sim { grid-template-columns:1fr; } }
+  .tank { position:relative; width:90px; height:240px; border:3px solid #fff; border-radius:16px; margin:0 auto; overflow:hidden; }
+  .fill { position:absolute; left:0; right:0; bottom:0; background:var(--water); transition:height .15s; }
+  .mark { position:absolute; left:-4px; right:-4px; height:0; border-top:3px solid; }
+  .big { font-size:28px; font-weight:800; }
+  label.inl { color:var(--soft); margin-right:6px; }
+  input[type=number] { width:70px; font:inherit; font-size:16px; padding:6px 8px; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  canvas { width:100%; height:160px; background:var(--ind); border-radius:12px; display:block; margin-top:10px; }
+  table.m { border-collapse:separate; border-spacing:0 8px; width:100%; }
+  table.m td { padding:6px 8px; vertical-align:middle; }
+  select { font:inherit; font-size:15px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; max-width:100%; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .fb { margin-left:6px; }
+  input[type=range]{ width:100%; accent-color:var(--mint); }
+  .meter{ height:22px; border-radius:11px; background:var(--ind); overflow:hidden; border:2px solid var(--dim);} .meter>div{height:100%; background:var(--water); transition:width .1s;}
+  .card{ background:var(--ind); border-radius:12px; padding:10px 12px; margin:6px 0; color:var(--soft); }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+  .relay { display:grid; grid-template-columns:1fr 120px 1fr; gap:14px; align-items:stretch; }
+  @media (max-width:640px){ .relay { grid-template-columns:1fr; } }
+  .side { background:var(--ind); border-radius:12px; padding:12px; border:2px solid var(--dim); }
+  .side h3 { margin:0 0 8px; font-size:16px; }
+  .coil { border:2px solid var(--dim); border-radius:12px; display:grid; place-items:center; text-align:center; padding:8px; font-weight:700; }
+  .on { border-color:var(--mint)!important; color:var(--mint); }
+  .warn { border-color:var(--coral)!important; color:var(--coral); }
+  .log { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--soft); max-height:120px; overflow:auto; background:var(--ind); border-radius:10px; padding:8px; margin-top:8px; }
+  .grid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:10px; touch-action:manipulation; }
+  .cell { aspect-ratio:1; border-radius:8px; background:var(--ind); border:2px solid var(--dim); display:grid; place-items:center; font-weight:800; font-size:13px; cursor:pointer; user-select:none; }
+  .cell.c { background:var(--amber); color:var(--ind); border-color:var(--amber); }
+  .cell.s { background:var(--leaf); color:var(--ind); border-color:var(--leaf); }
+  .cell.r { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .cell.path { box-shadow:0 0 0 3px #fff inset; }
+  .cell.dead { background:var(--coral); color:var(--ind); border-color:var(--coral); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; } .seg button.sel { background:var(--mint); color:var(--ind); }
+
+  .stages { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:640px){ .stages { grid-template-columns:repeat(2,1fr); } }
+  .chip { border-radius:12px; border:2px solid var(--leaf); padding:10px; text-align:center; cursor:pointer; font-weight:700; background:var(--ind); }
+  .chip.used { opacity:.3; cursor:default; }
+  .barrel { display:flex; gap:10px; align-items:flex-end; height:260px; position:relative; border-bottom:4px solid #fff; padding:0 6px; }
+  .stave { flex:1; border:3px solid; border-bottom:none; position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:center; font-weight:700; font-size:13px; padding-top:4px; transition:height .15s; }
+  .water { position:absolute; left:0; right:0; bottom:0; background:rgba(90,170,255,.45); z-index:1; transition:height .15s; }
+  .sl { display:grid; grid-template-columns:110px 1fr 50px; gap:10px; align-items:center; margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">IoT based smart farming · Workout 2.1</div>
+<h1>How plants grow: stages and yield</h1>
+<p class="lead">Put the rice growth stages in order, find the factor that limits yield, match each stage to what it needs most, then try the self-check.</p>
+
+<h2>1. Put the growth stages in order</h2>
+<div class="panel">
+  <p class="lead" style="margin:0">Tap the stages in the order a rice plant goes through them.</p>
+  <div class="row" id="pool" style="margin-top:10px"></div>
+  <div class="slots" id="slots"></div>
+  <div class="row"><button id="stReset">Reset</button></div>
+  <div class="note" id="stNote"></div>
+</div>
+
+<h2>2. The barrel: which factor limits the yield?</h2>
+<div class="panel">
+  <p class="lead" style="margin:0">Each stave is one factor. Water in the barrel (the yield) can only rise to the shortest stave. Move the sliders and watch the level.</p>
+  <div class="sim" style="grid-template-columns:1fr 1fr;margin-top:12px">
+    <div><div class="barrel" id="barrel"><div class="water" id="bw"></div></div></div>
+    <div id="sliders"></div>
+  </div>
+  <div class="note" id="bNote"></div>
+  <div class="card"><b>Challenge:</b> you can add only <b>20 points</b> in total to the factors. Start from the preset and get the yield as high as you can. <button id="bPreset" style="margin-left:8px">Load preset</button></div>
+  <div class="note" id="bCh"></div>
+</div>
+
+<h2>3. Match each stage to its biggest need</h2>
+<div class="panel">
+  <table class="m" id="needs"></table>
+  <div class="row"><button class="primary" id="nCheck">Check</button></div>
+  <div class="note" id="nNote"></div>
+</div>
+
+<h2>4. Self-check</h2>
+<div class="panel">
+  <div id="quiz"></div>
+  <div class="row"><button class="primary" id="qCheck">Check answers</button></div>
+  <div class="note" id="qNote"></div>
+</div>
+
+<footer>Watch the lecture: <a href="https://youtu.be/n3MytYH6v-c">2.1 How plants grow</a> · <a href="index.html">All workouts</a> · THE AUTOMATON</footer>
+</main>
+<script>
+// ---------- 1. stage order ----------
+const ST=["Germination","Vegetative (tillering)","Reproductive (flowering)","Ripening"];
+const pool=document.getElementById('pool'), slots=document.getElementById('slots'); let picked=[];
+function drawSt(){ pool.innerHTML=""; const sh=ST.map((s,i)=>i).sort((a,b)=>((a*7+3)%5)-((b*7+3)%5));
+  sh.forEach(i=>{const c=document.createElement('div'); c.className='chip'+(picked.includes(i)?' used':''); c.textContent=ST[i];
+    c.onclick=()=>{ if(picked.includes(i)||picked.length>=4) return; picked.push(i); drawSt(); }; pool.appendChild(c);});
+  slots.innerHTML=""; for(let k=0;k<4;k++){const s=document.createElement('div'); s.className='slot'+(picked[k]!==undefined?' f':''); 
+    if(picked[k]!==undefined){ s.textContent=(k+1)+". "+ST[picked[k]]; s.style.background=picked[k]===k?'var(--mint)':'var(--coral)'; } else s.textContent=(k+1); slots.appendChild(s);}
+  const n=document.getElementById('stNote');
+  if(picked.length===4){ const ok=picked.every((v,k)=>v===k); n.innerHTML= ok?'<span class="ok">Correct! Seed sprouts, leaves and tillers grow, the panicle flowers, then the grain fills and turns gold.</span>':'<span class="no">Not quite. Think: what has to happen before the plant can flower? Reset and try again.</span>'; } else n.textContent=""; }
+document.getElementById('stReset').onclick=()=>{picked=[];drawSt();}; drawSt();
+
+// ---------- 2. barrel ----------
+const F=[["Water","--water",60],["Nitrogen","--leaf",80],["Light","--amber",90],["Warmth","--coral",75]];
+const PRE=[45,80,90,70]; let base=null;
+const sl=document.getElementById('sliders'), bar=document.getElementById('barrel');
+F.forEach((f,i)=>{ const d=document.createElement('div'); d.className='sl'; d.innerHTML=`<span style="color:var(${f[1]});font-weight:700">${f[0]}</span><input type="range" min="10" max="100" value="${f[2]}" id="r${i}"><span id="v${i}">${f[2]}</span>`; sl.appendChild(d);
+  const s=document.createElement('div'); s.className='stave'; s.id='s'+i; s.style.borderColor=`var(${f[1]})`; s.textContent=f[0]; bar.appendChild(s);
+  d.querySelector('input').oninput=drawB; });
+function vals(){ return F.map((_,i)=>+document.getElementById('r'+i).value); }
+function drawB(){ const v=vals(); const m=Math.min(...v); const lim=v.indexOf(m);
+  v.forEach((x,i)=>{ document.getElementById('v'+i).textContent=x; const s=document.getElementById('s'+i); s.style.height=(x*2.5)+'px'; s.style.color= i===lim?'var(--coral)':'#fff'; });
+  document.getElementById('bw').style.height=(m*2.5)+'px';
+  document.getElementById('bNote').innerHTML=`Yield level: <span class="big">${m}</span> · limited by <b class="no">${F[lim][0]}</b>. Raising any other factor changes nothing until ${F[lim][0].toLowerCase()} goes up.`;
+  if(base){ const used=v.reduce((a,x,i)=>a+Math.max(0,x-base[i]),0); const ch=document.getElementById('bCh');
+    ch.innerHTML = used>20 ? `<span class="no">You added ${used} points. The limit is 20.</span>` : `Points used: ${used} / 20 · Yield: <b>${m}</b>` + (m>=65?' <span class="ok">Excellent: you spent the points on the shortest staves first.</span>':''); } }
+document.getElementById('bPreset').onclick=()=>{ PRE.forEach((x,i)=>document.getElementById('r'+i).value=x); base=PRE.slice(); drawB(); };
+drawB();
+
+// ---------- 3. needs ----------
+const NEEDS=[["Germination","Water to soak the seed and sprout"],["Vegetative (tillering)","More nitrogen for leaves and tillers"],["Reproductive (flowering)","Steady water, and no extreme heat"],["Ripening","Drain the field only near harvest"]];
+const nt=document.getElementById('needs'); const opts=NEEDS.map(n=>n[1]).sort();
+NEEDS.forEach((n,i)=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td style="color:var(--soft)">${n[0]}</td><td><select data-i="${i}"><option value="">Choose…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></td><td class="fb"></td>`; nt.appendChild(tr); });
+document.getElementById('nCheck').onclick=()=>{ let s=0; nt.querySelectorAll('select').forEach(sel=>{ const n=NEEDS[+sel.dataset.i]; const fb=sel.parentElement.nextElementSibling;
+  if(sel.value===n[1]){s++; fb.innerHTML='<span class="ok">✓</span>';} else fb.innerHTML='<span class="no">✗</span>'; });
+  document.getElementById('nNote').innerHTML=`Score: <b>${s} / ${NEEDS.length}</b>`+(s===4?' <span class="ok">A few dry or very hot days at flowering can leave many grains empty.</span>':''); };
+
+// ---------- 4. quiz ----------
+const Q=[["In photosynthesis, a plant uses sunlight, carbon dioxide and water to make…",["Sugar, and it releases oxygen","Nitrogen, and it releases water","Soil, and it releases carbon dioxide"],0],
+["Which is the correct order of rice growth stages?",["Germination, vegetative, reproductive, ripening","Vegetative, germination, ripening, reproductive","Germination, ripening, vegetative, reproductive"],0],
+["At which stage is a shortage of water most harmful to grain yield?",["Flowering (reproductive)","Germination","The last days before harvest"],0],
+["Which nutrient mainly gives green leaves and fast growth?",["Nitrogen (N)","Phosphorus (P)","Potassium (K)"],0],
+["Law of the minimum: water 50, nitrogen 90, light 95, warmth 80. What limits the yield?",["Water","Light","All four equally"],0],
+["Rice is flowering and the temperature goes above about 35 °C for several days. What is the risk?",["Pollen can be damaged, so more empty grains","The leaves turn darker green","Nothing, heat only matters at germination"],0],
+["How can IoT help at flowering time?",["Soil moisture sensors alert the farmer as soon as the field starts to dry","It removes the need for water","It changes the rice variety"],0]];
+const qz=document.getElementById('quiz');
+Q.forEach((q,i)=>{const op=q[1].map((o,j)=>[o,j]).sort(()=>Math.random()-.5); const d=document.createElement('div'); d.className="q";
+  d.innerHTML=`<p><b>${i+1}.</b> ${q[0]}</p>`+op.map(([o,j])=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join("")+`<span class="fb" id="f${i}"></span>`; qz.appendChild(d);});
+document.getElementById('qCheck').onclick=()=>{let s=0; Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`); const f=document.getElementById('f'+i);
+  if(c&&+c.value===q[2]){s++; f.innerHTML='<span class="ok">✓ correct</span>';} else f.innerHTML=`<span class="no">✗</span> <span style="color:var(--soft)">Answer: ${q[1][q[2]]}</span>`;});
+  document.getElementById('qNote').innerHTML=`Score: <b>${s} / ${Q.length}</b>`;};
+</script>
+</body>
+</html>
