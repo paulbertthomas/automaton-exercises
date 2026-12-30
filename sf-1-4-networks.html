@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm networks: Zigbee and LoRa</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --leaf:#78C85A; --water:#5AAAFF; --lilac:#9693D2; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+  @media (max-width:640px){ .slots { grid-template-columns:repeat(2,1fr); } }
+  .slot { min-height:70px; border-radius:12px; border:2px dashed var(--dim); display:grid; place-items:center; text-align:center; padding:8px; color:#8C89C8; font-weight:600; }
+  .slot.f { border-style:solid; color:var(--ind); }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .sim { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px){ .sim { grid-template-columns:1fr; } }
+  .tank { position:relative; width:90px; height:240px; border:3px solid #fff; border-radius:16px; margin:0 auto; overflow:hidden; }
+  .fill { position:absolute; left:0; right:0; bottom:0; background:var(--water); transition:height .15s; }
+  .mark { position:absolute; left:-4px; right:-4px; height:0; border-top:3px solid; }
+  .big { font-size:28px; font-weight:800; }
+  label.inl { color:var(--soft); margin-right:6px; }
+  input[type=number] { width:70px; font:inherit; font-size:16px; padding:6px 8px; border-radius:8px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  canvas { width:100%; height:160px; background:var(--ind); border-radius:12px; display:block; margin-top:10px; }
+  table.m { border-collapse:separate; border-spacing:0 8px; width:100%; }
+  table.m td { padding:6px 8px; vertical-align:middle; }
+  select { font:inherit; font-size:15px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; max-width:100%; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .fb { margin-left:6px; }
+  input[type=range]{ width:100%; accent-color:var(--mint); }
+  .meter{ height:22px; border-radius:11px; background:var(--ind); overflow:hidden; border:2px solid var(--dim);} .meter>div{height:100%; background:var(--water); transition:width .1s;}
+  .card{ background:var(--ind); border-radius:12px; padding:10px 12px; margin:6px 0; color:var(--soft); }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+  .relay { display:grid; grid-template-columns:1fr 120px 1fr; gap:14px; align-items:stretch; }
+  @media (max-width:640px){ .relay { grid-template-columns:1fr; } }
+  .side { background:var(--ind); border-radius:12px; padding:12px; border:2px solid var(--dim); }
+  .side h3 { margin:0 0 8px; font-size:16px; }
+  .coil { border:2px solid var(--dim); border-radius:12px; display:grid; place-items:center; text-align:center; padding:8px; font-weight:700; }
+  .on { border-color:var(--mint)!important; color:var(--mint); }
+  .warn { border-color:var(--coral)!important; color:var(--coral); }
+  .log { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--soft); max-height:120px; overflow:auto; background:var(--ind); border-radius:10px; padding:8px; margin-top:8px; }
+  .grid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:10px; touch-action:manipulation; }
+  .cell { aspect-ratio:1; border-radius:8px; background:var(--ind); border:2px solid var(--dim); display:grid; place-items:center; font-weight:800; font-size:13px; cursor:pointer; user-select:none; }
+  .cell.c { background:var(--amber); color:var(--ind); border-color:var(--amber); }
+  .cell.s { background:var(--leaf); color:var(--ind); border-color:var(--leaf); }
+  .cell.r { background:var(--mint); color:var(--ind); border-color:var(--mint); }
+  .cell.path { box-shadow:0 0 0 3px #fff inset; }
+  .cell.dead { background:var(--coral); color:var(--ind); border-color:var(--coral); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; } .seg button.sel { background:var(--mint); color:var(--ind); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.4 · IoT based Smart Farming · Module 1</div>
+  <h1>Farm networks: Zigbee and LoRa</h1>
+  <p class="lead">Do this after the 1.4 video. Test range, data and power for each network, build a Zigbee mesh across a field, match each farm job to a network, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Will the message get through?</h2>
+  <p class="lead">Pick a network, what you want to send, and how far the sensor is from the house. Watch range, data and battery.</p>
+  <div class="panel">
+    <div class="row"><span class="label inl">Network</span><div class="seg" id="net"><button data-v="wifi" class="sel">Wi-Fi</button><button data-v="zig">Zigbee (one hop)</button><button data-v="lora">LoRa</button></div></div>
+    <div class="row" style="margin-top:10px"><span class="label inl">Send</span><div class="seg" id="dat"><button data-v="0" class="sel">Soil reading (a few bytes)</button><button data-v="1">Photo (200 KB)</button><button data-v="2">Live video</button></div></div>
+    <p style="margin:14px 0 4px"><span class="label inl">Distance</span> <b id="dtxt"></b></p>
+    <input type="range" id="dist" min="0" max="100" value="20">
+    <div class="row" style="margin-top:12px;gap:18px">
+      <div class="card" style="flex:1;min-width:160px">Range <div class="big" id="rRange"></div></div>
+      <div class="card" style="flex:1;min-width:160px">Data <div class="big" id="rData"></div></div>
+      <div class="card" style="flex:1;min-width:160px">Battery <div class="big" id="rBatt"></div></div>
+    </div>
+    <div class="note" id="sim1"></div>
+  </div>
+
+  <h2>2. Build a Zigbee mesh</h2>
+  <p class="lead">The coordinator <b>C</b> is at the farmhouse and the sensor <b>S</b> is at the far end of the field. One radio hop reaches only 2 squares in any direction. Tap squares to place routers <b>R</b> (tap again to remove) until the message can hop from S to C. Use as few routers as you can, then knock one out and see whether the mesh heals.</p>
+  <div class="panel">
+    <div class="grid" id="grid"></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="check">Send a message</button><button id="knock">Knock out a router</button><button id="reset">Reset</button></div>
+    <div class="note" id="meshNote"></div>
+  </div>
+
+  <h2>3. Match the network to the job</h2>
+  <div class="panel">
+    <table class="m" id="jobs"></table>
+    <div class="row" style="margin-top:10px"><button class="primary" id="jobCheck">Check my answers</button></div>
+    <div class="note" id="jobNote"></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="panel" id="quiz"></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="qCheck">Check answers</button></div>
+  <div class="note" id="qNote"></div>
+
+  <footer>THE AUTOMATON · IoT based Smart Farming · <a id="lec" href="https://youtu.be/oPvhvAK9L6E">Watch the 1.4 lecture</a> · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+// ---------- 1. range / data / power ----------
+const NET={wifi:{name:"Wi-Fi",range:50,data:2,batt:"3 days"},zig:{name:"Zigbee",range:100,data:1,batt:"1 to 2 years"},lora:{name:"LoRa",range:10000,data:0,batt:"3 to 5 years"}};
+const DATA=["a soil reading","a photo","live video"];
+let net="wifi", dat=0;
+function seg(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');cb(b.dataset.v);upd();});}
+seg('net',v=>net=v); seg('dat',v=>dat=+v);
+function distM(){const v=+document.getElementById('dist').value; return Math.round(10*Math.pow(1000,v/100));} // 10 m .. 10 km
+function fmt(m){return m>=1000?(m/1000).toFixed(m<10000?1:0)+" km":m+" m";}
+function upd(){
+  const m=distM(), n=NET[net]; document.getElementById('dtxt').textContent=fmt(m);
+  const rOk=m<=n.range, dOk=dat<=n.data;
+  const rr=document.getElementById('rRange'), rd=document.getElementById('rData'), rb=document.getElementById('rBatt');
+  rr.textContent=rOk?"✓ in range":"✗ too far"; rr.className="big "+(rOk?"ok":"no");
+  rd.textContent=dOk?"✓ fits":"✗ too big"; rd.className="big "+(dOk?"ok":"no");
+  rb.textContent=n.batt; rb.className="big "+(net==="wifi"?"no":"ok");
+  let msg;
+  if(rOk&&dOk) msg=`<span class="ok">Delivered.</span> ${n.name} can carry ${DATA[dat]} over ${fmt(m)}.`;
+  else if(!rOk&&net==="zig") msg=`<span class="no">Not delivered.</span> One Zigbee hop reaches about 100 m. In a mesh, routers in between pass the message along (try section 2).`;
+  else if(!rOk) msg=`<span class="no">Not delivered.</span> ${n.name} reaches about ${fmt(n.range)} here, but the sensor is ${fmt(m)} away.`;
+  else msg=`<span class="no">Not delivered.</span> ${n.name} is too slow for ${DATA[dat]}. ${dat===2?"Video needs Wi-Fi.":"LoRa is for numbers and short text."}`;
+  if(net==="wifi") msg+=" A battery sensor on Wi-Fi would need a recharge every few days.";
+  document.getElementById('sim1').innerHTML=msg;
+}
+document.getElementById('dist').oninput=upd; upd();
+
+// ---------- 2. mesh ----------
+const COLS=10, ROWS=6, C=[2,0], S=[3,9], HOP=2;
+let R=new Set(), dead=new Set();
+const g=document.getElementById('grid');
+function key(r,c){return r+","+c;}
+function draw(path){
+  g.innerHTML="";
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const d=document.createElement('div'); d.className="cell"; const k=key(r,c);
+    if(r===C[0]&&c===C[1]){d.classList.add('c');d.textContent="C";}
+    else if(r===S[0]&&c===S[1]){d.classList.add('s');d.textContent="S";}
+    else if(dead.has(k)){d.classList.add('dead');d.textContent="✗";}
+    else if(R.has(k)){d.classList.add('r');d.textContent="R";}
+    if(path&&path.includes(k)) d.classList.add('path');
+    d.onclick=()=>{ if((r===C[0]&&c===C[1])||(r===S[0]&&c===S[1])) return; dead.delete(k); R.has(k)?R.delete(k):R.add(k); draw(); document.getElementById('meshNote').textContent=""; };
+    g.appendChild(d);
+  }
+}
+function route(){
+  const nodes=[key(...S),...[...R].filter(k=>!dead.has(k)),key(...C)];
+  const P=k=>k.split(",").map(Number);
+  const prev={}; const q=[key(...S)]; const seen=new Set(q);
+  while(q.length){const u=q.shift(); if(u===key(...C)) break;
+    for(const v of nodes){ if(seen.has(v)) continue; const [a,b]=P(u),[c2,d2]=P(v);
+      if(Math.max(Math.abs(a-c2),Math.abs(b-d2))<=HOP){seen.add(v);prev[v]=u;q.push(v);} } }
+  if(!seen.has(key(...C))) return null;
+  const path=[]; let x=key(...C); while(x){path.unshift(x); x=prev[x];} return path;
+}
+document.getElementById('check').onclick=()=>{const p=route(); const n=document.getElementById('meshNote');
+  if(p){draw(p); const used=R.size-[...dead].filter(k=>R.has(k)).length; n.innerHTML=`<span class="ok">Delivered in ${p.length-1} hops</span> using ${used} router${used===1?"":"s"}. ${used<=3?"Very efficient!":"Can you do it with fewer routers?"}`;}
+  else{draw(); n.innerHTML=`<span class="no">No path yet.</span> Each hop can cover at most 2 squares. Add routers between S and C.`;}};
+document.getElementById('knock').onclick=()=>{const live=[...R].filter(k=>!dead.has(k)); const n=document.getElementById('meshNote');
+  if(!live.length){n.textContent="Place some routers first."; return;}
+  const p=route(); let victim=live[Math.floor(Math.random()*live.length)];
+  if(p){const mid=p.slice(1,-1); if(mid.length) victim=mid[Math.floor(Math.random()*mid.length)];}
+  dead.add(victim); const p2=route(); draw(p2||undefined);
+  n.innerHTML=p2?`<span class="ok">A router failed, but the mesh healed:</span> the message found another path in ${p2.length-1} hops.`:`<span class="no">A router failed and the message is stuck.</span> A good mesh has more than one path. Add a backup router.`;};
+document.getElementById('reset').onclick=()=>{R.clear();dead.clear();draw();document.getElementById('meshNote').textContent="";};
+draw();
+
+// ---------- 3. jobs ----------
+const JOBS=[["Greenhouse with 30 sensors close together","Zigbee","Many nodes close together: a low-power mesh fits."],
+["Water tank level, 2 km from the farmhouse","LoRa","Kilometres and one small number: LoRa."],
+["Collar tracker on cows grazing in open land","LoRa","Long range, tiny location messages, long battery life."],
+["Security camera streaming video from the farmhouse","Wi-Fi","Video needs high data rate, and the camera has mains power."],
+["Smart switches and sensors inside the farm office","Zigbee","Short range, low power, many small devices: Zigbee."],
+["Rain gauges spread across a village, 8 km apart","LoRa","Open country, kilometres, a reading now and then: LoRa."]];
+const jt=document.getElementById('jobs'); const order=JOBS.map((_,i)=>i).sort(()=>Math.random()-.5);
+order.forEach(i=>{const tr=document.createElement('tr'); tr.innerHTML=`<td style="color:var(--soft)">${JOBS[i][0]}</td><td><select data-i="${i}"><option value="">Choose…</option><option>Wi-Fi</option><option>Zigbee</option><option>LoRa</option></select></td><td class="fb"></td>`; jt.appendChild(tr);});
+document.getElementById('jobCheck').onclick=()=>{let s=0; jt.querySelectorAll('select').forEach(sel=>{const j=JOBS[+sel.dataset.i]; const fb=sel.parentElement.nextElementSibling;
+  if(sel.value===j[1]){s++; fb.innerHTML='<span class="ok">✓</span>';} else fb.innerHTML=`<span class="no">✗</span> <span style="color:var(--soft);font-size:14px">${j[2]}</span>`;});
+  document.getElementById('jobNote').innerHTML=`Score: <b>${s} / ${JOBS.length}</b>`;};
+
+// ---------- 4. quiz ----------
+const Q=[["Why is home Wi-Fi a poor choice for a battery sensor far out in a field?",["Short range and high power use","It cannot send numbers","It only works at night"],0],
+["Zigbee is built on which standard?",["IEEE 802.15.4","IEEE 802.11","LoRaWAN"],0],
+["In a Zigbee mesh, what does a router do?",["Passes messages on to the next node","Stores all the data forever","Only sleeps to save power"],0],
+["Which band does LoRa use in India?",["865 to 867 MHz","2.4 GHz only","5 GHz"],0],
+["In LoRaWAN, how does a sensor node send its message?",["Directly to one or more gateways","By hopping through other sensor nodes","Through a mobile phone tower only"],0],
+["A farm needs 40 sensors over 3 km, one reading every 15 minutes, two years on a battery. Best choice?",["LoRa","Wi-Fi","Zigbee without routers"],0]];
+const qz=document.getElementById('quiz');
+Q.forEach((q,i)=>{const opts=q[1].map((o,j)=>[o,j]).sort(()=>Math.random()-.5); const d=document.createElement('div'); d.className="q";
+  d.innerHTML=`<p><b>${i+1}.</b> ${q[0]}</p>`+opts.map(([o,j])=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join("")+`<span class="fb" id="f${i}"></span>`; qz.appendChild(d);});
+document.getElementById('qCheck').onclick=()=>{let s=0; Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`); const f=document.getElementById('f'+i);
+  if(c&&+c.value===q[2]){s++; f.innerHTML='<span class="ok">✓ correct</span>';} else f.innerHTML=`<span class="no">✗</span> <span style="color:var(--soft)">Answer: ${q[1][q[2]]}</span>`;});
+  document.getElementById('qNote').innerHTML=`Score: <b>${s} / ${Q.length}</b>`;};
+</script>
+</body>
+</html>
