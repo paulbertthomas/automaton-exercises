@@ -207,7 +207,7 @@ function ripple(){
   const sum=val(RA)+val(RB);
   $('rnote').innerHTML = st===0 ? 'Press Step: the right-hand full adder (bit 0) goes first, with Cin = 0.'
    : st<4 ? `Stage ${st-1} gives S${st-1} = ${R[st-1].s} and sends carry ${R[st-1].co} to the next stage on its left.`
-   : `<span class="ok">Done: ${val(RA)} + ${val(RB)} = ${sum} = ${R[3].co}${R.map(r=>r.s).reverse().join('')} in binary${R[3].co?' (the last carry out is the fifth bit)':''}.</span> Each stage had to wait for the carry from its right: that waiting is why it is called ripple carry.`;
+   : `<span class="ok">Done: ${val(RA)} + ${val(RB)} = ${sum} = ${R[3].co?'1':''}${R.map(r=>r.s).reverse().join('')} in binary${R[3].co?' (the last carry out is the fifth bit)':''}.</span> Each stage had to wait for the carry from its right: that waiting is why it is called ripple carry.`;
 }
 $('step').onclick=()=>{ if(st<4) st++; ripple(); }; $('reset').onclick=()=>{ st=0; ripple(); };
 ripple();
