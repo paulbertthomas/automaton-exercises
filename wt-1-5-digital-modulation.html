@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital modulation: ASK, FSK, PSK and QAM</title>
+<style>
+  :root { --ind:#15123D; --ind2:#2D2A5A; --mint:#33D6B5; --soft:#C9C6E8; --dim:#3C386E; --amber:#FFC45C; --coral:#FF9C8A; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ind); color:var(--white); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .eyebrow { color:var(--mint); font-weight:600; letter-spacing:.08em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(26px,4vw,40px); margin:6px 0 4px; }
+  h2 { font-size:22px; margin:36px 0 10px; }
+  p.lead { color:var(--soft); margin:0 0 16px; line-height:1.5; }
+  button { font:inherit; font-weight:600; font-size:16px; padding:10px 16px; border-radius:10px; border:2px solid var(--mint); background:transparent; color:var(--mint); cursor:pointer; }
+  button.primary { background:var(--mint); color:var(--ind); }
+  button:disabled { opacity:.35; cursor:default; }
+  .panel { background:var(--ind2); border-radius:16px; padding:16px; margin-top:14px; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .presets button { font-size:14px; padding:7px 12px; }
+  input[type=range] { width:100%; accent-color:var(--amber); }
+  canvas { width:100%; height:auto; display:block; background:var(--ind); border-radius:12px; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px){ .big { grid-template-columns:1fr; } }
+  .stat { background:var(--ind); border-radius:12px; padding:12px; }
+  .stat .k { color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .stat .v { font-size:26px; font-weight:800; margin-top:4px; }
+  .q { margin:14px 0; } .q p { margin:0 0 6px; }
+  .q label { display:block; margin:4px 0; color:var(--soft); cursor:pointer; }
+  .calc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .calc input { font:inherit; font-size:16px; width:120px; padding:8px 10px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .calc select { font:inherit; font-size:16px; padding:8px; border-radius:10px; border:2px solid var(--dim); background:var(--ind); color:#fff; }
+  .note { margin-top:10px; min-height:1.4em; line-height:1.5; }
+  .ok { color:var(--mint); } .no { color:var(--coral); }
+  .fb { margin-left:6px; }
+  .pool { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .line { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; min-height:48px; padding:8px; border:2px dashed var(--dim); border-radius:12px; }
+  .chip { padding:8px 12px; border-radius:10px; background:var(--mint); color:var(--ind); font-weight:700; }
+  .slot { min-width:150px; text-align:center; }
+  .arrow { color:var(--soft); font-weight:800; align-self:center; }
+  .app { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .app span.t { flex:1 1 320px; color:var(--white); }
+    .gad { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .gad span.t { flex:1 1 260px; }
+  footer { margin-top:40px; color:#8C89C8; font-size:14px; } footer a { color:var(--mint); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Workout 1.5 · Wireless Technology · Module 1</div>
+  <h1>Digital modulation: ASK, FSK, PSK and QAM</h1>
+  <p class="lead">Do this after the 1.5 video. Type your own bits and watch each scheme carry them, read a constellation, work out bits per symbol and data rates, then try the self-check. Take a screenshot of your scores for EdSpace.</p>
+
+  <h2>1. Put your bits on a wave</h2>
+  <div class="panel">
+    <div class="calc">Bits: <input id="bits" value="10110100" maxlength="16" style="width:14em"> <span class="fb" id="bitsf"></span></div>
+    <div class="presets" id="modes"><button data-m="ask">ASK</button><button data-m="fsk">FSK</button><button data-m="psk">BPSK</button><button data-m="qpsk">QPSK</button></div>
+    <canvas id="wc" width="940" height="300"></canvas>
+    <div class="note" id="wnote"></div>
+  </div>
+
+  <h2>2. Read the constellation</h2>
+  <p class="lead">Each dot is one symbol. Pick a scheme, then tap any dot to see the bits it stands for.</p>
+  <div class="panel">
+    <div class="presets" id="cmodes"><button data-c="2">BPSK</button><button data-c="4">QPSK</button><button data-c="16">16-QAM</button><button data-c="64">64-QAM</button></div>
+    <canvas id="cc" width="420" height="420"></canvas>
+    <div class="big">
+      <div class="stat"><div class="k">Dots</div><div class="v" id="cdots"></div></div>
+      <div class="stat"><div class="k">Bits per symbol</div><div class="v" id="cbits"></div></div>
+      <div class="stat"><div class="k">You tapped</div><div class="v" id="ctap">–</div></div>
+    </div>
+    <label><input type="checkbox" id="noisy"> Add noise</label>
+    <div class="note" id="cnote"></div>
+  </div>
+
+  <h2>3. Bits per symbol and data rate</h2>
+  <p class="lead">Bits per symbol = log<sub>2</sub>(number of dots). Data rate = symbol rate × bits per symbol.</p>
+  <div class="panel">
+    <div class="calc">64-QAM carries <input id="b1" inputmode="decimal"> bits per symbol <button id="b1b">Check</button><span class="fb" id="b1f"></span></div>
+    <div class="calc">QPSK at 1 million symbols per second gives <input id="b2" inputmode="decimal"> Mbps <button id="b2b">Check</button><span class="fb" id="b2f"></span></div>
+    <div class="calc">16-QAM at 5 million symbols per second gives <input id="b3" inputmode="decimal"> Mbps <button id="b3b">Check</button><span class="fb" id="b3f"></span></div>
+  </div>
+
+  <h2>4. Self-check</h2>
+  <div class="panel"><div id="quiz"></div><button class="primary" id="qcheck">Check my answers</button>
+    <div class="note" id="qscore"></div></div>
+
+  <footer>THE AUTOMATON · Wireless Technology · <a href="index.html">All workouts</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mode='ask';
+const NOTE={ask:'ASK: a 1 switches the carrier on, a 0 switches it off. Simple, but noise changes the height and causes errors.',fsk:'FSK: a 1 uses a higher frequency, a 0 a lower one. The height never changes.',psk:'BPSK: same height and frequency; a 0 flips the wave upside down (180° phase shift).',qpsk:'QPSK: bits are taken two at a time; each pair picks one of four phases, so the same time carries twice the data.'};
+function wdraw(){ const raw=$('bits').value.replace(/[^01]/g,''); $('bitsf').textContent=raw.length?'':'Type only 1s and 0s';
+  const bits=raw.split('').map(Number); const cv=$('wc'),x=cv.getContext('2d'),W=cv.width; x.clearRect(0,0,W,cv.height); if(!bits.length) return;
+  let syms=bits, per=1; if(mode==='qpsk'){ if(bits.length%2) bits.push(0); syms=[]; for(let i=0;i<bits.length;i+=2) syms.push(bits[i]*2+bits[i+1]); per=2; }
+  const n=syms.length, w=W/n;
+  x.fillStyle='#E8E6F5'; x.font='600 18px Inter, sans-serif'; x.textAlign='center';
+  syms.forEach((s,i)=>{ const lab=per===2?[(s>>1)&1,s&1].join(''):String(s); x.fillText(lab,w*(i+0.5),24); });
+  x.strokeStyle='#FFC45C'; x.lineWidth=2.5; x.beginPath(); bits.forEach((b,i)=>{ const bw=W/bits.length, y=b?50:80; i?x.lineTo(bw*i,y):x.moveTo(0,y); x.lineTo(bw*(i+1),y); }); x.stroke();
+  x.strokeStyle='#4A4870'; x.lineWidth=1; for(let i=1;i<n;i++){ x.beginPath(); x.moveTo(w*i,95); x.lineTo(w*i,290); x.stroke(); }
+  x.strokeStyle='#33D6B5'; x.lineWidth=2.5; x.beginPath(); const cyc=3, A=80, y0=195;
+  for(let px=0;px<=W;px++){ const v=px/w, i=Math.min(n-1,Math.floor(v)), s=syms[i]; let y;
+    if(mode==='ask') y=(s?A:A*0.05)*Math.sin(2*Math.PI*cyc*v);
+    else if(mode==='fsk') y=A*Math.sin(2*Math.PI*(s?cyc*1.8:cyc*0.9)*v);
+    else if(mode==='psk') y=A*Math.sin(2*Math.PI*cyc*v+(s?0:Math.PI));
+    else { const ph=[Math.PI/4,3*Math.PI/4,7*Math.PI/4,5*Math.PI/4][s]; y=A*Math.sin(2*Math.PI*cyc*v+ph); }
+    px?x.lineTo(px,y0-y):x.moveTo(px,y0-y); } x.stroke(); $('wnote').textContent=NOTE[mode]; }
+$('modes').onclick=e=>{ if(!e.target.dataset.m) return; mode=e.target.dataset.m; wdraw(); }; $('bits').oninput=wdraw; wdraw();
+// constellation
+let M=4, pts=[];
+const gray=n=>n^(n>>1);
+function build(){ pts=[]; const k=Math.log2(M);
+  if(M===2){ pts=[{x:1,y:0,b:'1'},{x:-1,y:0,b:'0'}]; }
+  else if(M===4){ const L=['00','01','11','10']; for(let i=0;i<4;i++){ const a=Math.PI/4+i*Math.PI/2; pts.push({x:Math.cos(a),y:Math.sin(a),b:L[i]}); } }
+  else { const s=Math.sqrt(M), h=k/2; for(let i=0;i<s;i++) for(let j=0;j<s;j++){ const bi=gray(i).toString(2).padStart(h,'0'), bj=gray(j).toString(2).padStart(h,'0'); pts.push({x:-1+2*(i+0.5)/s,y:-1+2*(j+0.5)/s,b:bi+bj}); } }
+  $('cdots').textContent=M; $('cbits').textContent=k; $('ctap').textContent='–'; cdraw(); }
+function cdraw(){ const cv=$('cc'),x=cv.getContext('2d'),W=cv.width,c=W/2,R=W*0.4; x.clearRect(0,0,W,W);
+  x.strokeStyle='#4A4870'; x.lineWidth=2; x.beginPath(); x.moveTo(10,c); x.lineTo(W-10,c); x.moveTo(c,10); x.lineTo(c,W-10); x.stroke();
+  x.fillStyle='#C9C6E8'; x.font='600 16px Inter, sans-serif'; x.fillText('I',W-22,c-8); x.fillText('Q',c+8,22);
+  const r=M>16?5:M>4?8:12;
+  pts.forEach(p=>{ const px=c+p.x*R, py=c-p.y*R; if($('noisy').checked){ x.fillStyle='rgba(255,122,107,0.7)'; for(let k=0;k<6;k++){ const g=()=> (Math.random()+Math.random()+Math.random()-1.5)*R*0.09; x.beginPath(); x.arc(px+g(),py+g(),2.5,0,7); x.fill(); } }
+    x.fillStyle=M>4?'#FFC45C':'#A99BFF'; x.beginPath(); x.arc(px,py,r,0,7); x.fill(); if(M<=16){ x.fillStyle='#E8E6F5'; x.textAlign='center'; x.fillText(p.b,px,py-r-6); } });
+  $('cnote').textContent=$('noisy').checked?(M>=16?'With noise, close dots blur into each other: the receiver can pick the wrong symbol. Phones step down to fewer dots when the signal is weak.':'With few dots far apart, noise rarely pushes a symbol into its neighbour.'):'More dots carry more bits per symbol in the same bandwidth, but the dots sit closer together.'; }
+$('cc').onclick=e=>{ const cv=$('cc'),rc=cv.getBoundingClientRect(),W=cv.width,c=W/2,R=W*0.4; const mx=(e.clientX-rc.left)*W/rc.width, my=(e.clientY-rc.top)*W/rc.height;
+  let best=null,bd=1e9; pts.forEach(p=>{ const dx=c+p.x*R-mx, dy=c-p.y*R-my, dd=dx*dx+dy*dy; if(dd<bd){bd=dd;best=p;} }); if(best) $('ctap').textContent=best.b; };
+$('cmodes').onclick=e=>{ if(!e.target.dataset.c) return; M=+e.target.dataset.c; build(); }; $('noisy').onchange=cdraw; build();
+// calcs
+[['b1',6],['b2',2],['b3',20]].forEach(([id,ans])=>{ $(id+'b').onclick=()=>{ const v=parseFloat($(id).value); const ok=!isNaN(v)&&Math.abs(v-ans)<1e-6; $(id+'f').className='fb '+(ok?'ok':'no'); $(id+'f').textContent=ok?'Correct ✓':'Not yet. Find bits per symbol with log₂(dots), then multiply by the symbol rate.'; }; });
+// quiz
+const Q=[
+ ["In ASK, how is a 0 usually sent?",["Carrier switched off (or very small)","Higher frequency","Phase flipped","Two carriers"],0,"ASK switches the carrier's amplitude, often fully off for 0."],
+ ["In FSK, the bits change the carrier's…",["Amplitude","Frequency","Phase","Wavelength of the bits"],1,"Frequency: one value for 1, another for 0."],
+ ["In BPSK, a 0 and a 1 differ in phase by…",["45°","90°","180°","360°"],2,"180°: the wave is flipped upside down."],
+ ["How many bits does one QPSK symbol carry?",["1","2","4","8"],1,"Four phases = 2 bits per symbol."],
+ ["On a constellation diagram, each dot stands for…",["One symbol","One antenna","One frequency band","One user"],0,"Each dot is one symbol."],
+ ["QAM changes which properties of the carrier together?",["Frequency and phase","Amplitude and phase","Amplitude and frequency","Only phase"],1,"Amplitude (height) and phase."],
+ ["How many bits per symbol does 256-QAM carry?",["4","6","8","16"],2,"log₂256 = 8."],
+ ["Why does a phone switch to simpler modulation when the signal is weak?",["To save the battery only","Close dots get confused by noise, causing errors","Simple modulation is always faster","The tower runs out of dots"],1,"Fewer dots are farther apart, so noise causes fewer errors."]
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<span class="fb" id="f${i}"></span></div>`).join('');
+$('qcheck').onclick=()=>{ let s=0; Q.forEach((q,i)=>{ const v=(document.querySelector(`input[name=q${i}]:checked`)||{}).value; const ok=v!==undefined&&+v===q[2]; s+=ok; $('f'+i).className='fb '+(ok?'ok':'no'); $('f'+i).textContent=ok?'Correct ✓':'Not yet. '+q[3]; }); $('qscore').className='note'; $('qscore').textContent=`You got ${s} of ${Q.length}.`; };
+</script>
+</body>
+</html>
